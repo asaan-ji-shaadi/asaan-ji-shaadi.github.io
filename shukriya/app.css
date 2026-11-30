@@ -243,6 +243,11 @@ a{color:inherit}
 }
 .btn svg{width:18px;height:18px;flex:none}
 .btn.solid{background:var(--madder);color:var(--ivory)}
+.dl-top{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:-6px 0 4px;max-width:560px}
+.dl-top small{flex-basis:100%;text-align:center;font-size:13.5px;color:var(--muted)}
+.btn.big{padding:13px 22px;font-size:16px}
+.btn.big svg{width:20px;height:20px}
+.ch-drive{margin-top:0}
 .btn.sm{padding:7px 13px;font-size:13.5px;gap:6px}
 .btn.sm svg{width:15px;height:15px}
 .parts{display:grid;gap:10px;justify-items:center;width:100%}

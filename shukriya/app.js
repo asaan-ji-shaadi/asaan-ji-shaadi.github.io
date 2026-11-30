@@ -31,6 +31,7 @@
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.3 14.8L2.4 21.8l4.9-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-3-.4-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1l-.4-.2z"/></svg>',
     link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    vid: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     zip: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
   };
   function seal(cls) {
@@ -156,12 +157,15 @@
       return '<a class="ch" href="#/c/' + e.id + '"><span class="arch"><img src="' + web(e.cover) + '" alt="" loading="lazy"><span class="num">' + e.n + ' photos</span></span>' +
         '<span class="sd' + (e.naskh ? ' naskh' : '') + '" lang="sd" dir="rtl">' + e.sd + '</span><h3>' + esc(e.en) + '</h3><span class="date">' + esc(e.date) + '</span></a>';
     }).join('');
-    var drive = S.drive ? '<a class="btn" href="' + esc(S.drive) + '" target="_blank" rel="noopener">' + ICON.dl + '<span>Full-quality originals and videos (Google Drive)</span></a>' : '';
+    var drive = S.drive ? '<a class="btn" href="' + esc(S.drivePhotos) + '" target="_blank" rel="noopener">' + ICON.zip + '<span>All photos, full quality</span></a><a class="btn" href="' + esc(S.driveVideos) + '" target="_blank" rel="noopener">' + ICON.vid + '<span>All videos</span></a>' : '';
     return band() + '<div class="view">' +
       '<section class="hero">' +
         '<p class="hamd" lang="ar" dir="rtl">الْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ</p>' +
         '<h1 class="big-sd" lang="sd" dir="rtl">اوهان جي مهرباني</h1>' +
         '<p class="big-en">Thank you, from the bottom of our hearts</p>' +
+        (S.drivePhotos ? '<div class="dl-top"><a class="btn solid big" href="' + esc(S.drivePhotos) + '" target="_blank" rel="noopener">' + ICON.zip + '<span>Download all photos</span></a>' +
+          '<a class="btn solid big" href="' + esc(S.driveVideos) + '" target="_blank" rel="noopener">' + ICON.vid + '<span>Download all videos</span></a>' +
+          '<small>Full quality, straight from our Google Drive. Every photo and video, from every phone.</small></div>' : '') +
         '<div class="couple-photo"><img src="p/w/PXL-20261122-134316809.jpg" alt="Khalil and Shereen at home on the evening of the Rukhsati"></div>' +
         '<figure class="poem"><p>Some days are lived once,</p><p>and kept forever.</p><p>Thank you for living ours with us,</p><p class="hl">and for giving us so much to keep.</p></figure>' +
         '<div class="letter">' +
@@ -234,6 +238,7 @@
     return {
       html: band() + topbar('#/', 'Home') + '<div class="view">' +
         '<header class="ch-head"><span class="sd' + (e.naskh ? ' naskh' : '') + '" lang="sd" dir="rtl">' + e.sd + '</span><h1>' + esc(e.en) + '</h1><span class="date">' + esc(e.date) + ' · ' + list.length + ' photos</span><p>' + esc(e.line) + '</p></header>' +
+        (e.dv ? '<div class="bar ch-drive"><a class="btn solid" href="' + esc(e.dv) + '" target="_blank" rel="noopener">' + ICON.vid + '<span>Watch the ' + esc(e.en) + ' videos</span></a><a class="btn" href="' + esc(e.dp) + '" target="_blank" rel="noopener">' + ICON.zip + '<span>Full-quality photos</span></a></div>' : '') +
         '<div><div class="bar" id="zipHost"></div><p class="prog" style="text-align:center;margin:-10px 0 18px"></p></div>' +
         '<div class="gal" id="gal"></div>' +
         '<nav class="next-ch">' + (prev ? '<a class="crumb" href="#/c/' + prev.id + '">' + ICON.back + '<span>' + esc(prev.en) + '</span></a>' : '<span></span>') +
@@ -448,7 +453,6 @@
       blk("Mami Anum's family", names(grp('anum'))),
       blk('Friends', names(grp('friends'))),
       blk('Nikkah read by', names([by('abdul-jabbar')])),
-      blk('Getting everyone there', names([by('mudassir')])),
       blk('Behind the camera', '<div class="line">Every cousin, friend and phone that kept recording when we forgot to.</div>'),
       blk('Venue', '<div class="line">King\'s Banquet, Arif Builders, near Ball Gate, Sukkur</div>'),
       blk('Music', '<div class="line">Alfaaz, the instrumental we chose for our invitation</div>'),
