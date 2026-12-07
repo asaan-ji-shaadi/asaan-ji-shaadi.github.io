@@ -422,3 +422,69 @@ body.lb-open .sound{display:none}
   .view.enter>*{animation:none}
   html{scroll-behavior:auto}
 }
+
+/* ---------- Sindhi / English switch ---------- */
+.langpick{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.langpick button{font:500 13px/1 var(--f-ui);padding:7px 14px;border-radius:999px;border:1.5px solid rgba(139,29,32,.45);background:transparent;color:var(--madder);cursor:pointer}
+.langpick button[lang=sd]{font-family:var(--f-sd);font-size:15px;font-weight:700;padding:4px 16px 7px}
+.langpick button[aria-pressed=true]{background:var(--madder);color:var(--ivory);border-color:var(--madder)}
+.langsw{position:fixed;z-index:45;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));height:46px;padding:0 16px 0 8px;border-radius:999px;border:0;cursor:pointer;background:var(--ivory);color:var(--madder);box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 2px var(--madder) inset;display:inline-flex;align-items:center;gap:9px;font:600 14.5px/1 var(--f-ui)}
+.langsw[hidden]{display:none}
+.langsw .g{width:30px;height:30px;border-radius:50%;background:var(--madder);color:var(--ivory);display:grid;place-items:center;font:400 16px/1 var(--f-en)}
+html:not(.sd) .langsw .g{font-family:var(--f-sd);font-weight:700;font-size:17px;padding-bottom:3px}
+.langsw .sdw{font-family:var(--f-sd);font-size:17px;font-weight:700;line-height:1;padding-bottom:3px}
+body.lb-open .langsw{display:none}
+.plaque .for .to[lang=sd]{font-family:var(--f-sd);font-size:17px;font-weight:700;letter-spacing:0;text-transform:none;line-height:1.7}
+
+/* ---------- Sindhi reading mode ---------- */
+html.sd .sheet,html.sd .lb,html.sd .credits,html.sd .toast{--f-en:"Noto Naskh Arabic","Marcellus",Georgia,serif;--f-ui:"Noto Naskh Arabic","Jost",system-ui,sans-serif;font-family:var(--f-ui)}
+html.sd .sheet *,html.sd .credits *,html.sd .lb *,html.sd .toast{letter-spacing:normal!important;text-transform:none!important}
+html.sd .sheet h1,html.sd .sheet h2,html.sd .sheet h3,html.sd .pf b,html.sd .cr-roll .nm span{line-height:1.65}
+html.sd .sec-head h2{font-weight:700;font-size:clamp(28px,6.6vw,42px)}
+html.sd .me h1{font-weight:700;font-size:clamp(34px,8.6vw,54px)}
+html.sd .sec-head .kicker,html.sd .cd .cap,html.sd .me .kicker,html.sd .where span,html.sd .buddies .cap,html.sd .shuffle .kick,html.sd .remember .kicker-s,html.sd .roll-cta .kicker,html.sd .cr-roll h4,html.sd .cr-roll .pre{font-size:15.5px;font-weight:600}
+html.sd .count span{font-size:13px;opacity:.9}
+html.sd .pf small{font-size:12.5px;line-height:1.5}
+html.sd .pf b{font-size:16px;font-weight:600}
+html.sd .grp h3{font-size:21px;font-weight:700}
+html.sd .big-en{margin-top:-6px;font-size:clamp(18px,4.6vw,22px);color:var(--madder-deep);font-weight:600}
+html.sd .poem p{font-size:clamp(19px,4.9vw,23px);line-height:2}
+html.sd .note p{line-height:2.05}
+html.sd .letter{font-size:18px;line-height:2}
+html.sd .letter .salaam{font-size:21px;font-weight:700}
+html.sd .sign .who-sd{font-family:var(--f-sd);font-weight:700;font-size:25px;line-height:1.7}
+html.sd .sign .with{font-size:16px}
+html.sd .me .role{font-size:16px}
+html.sd .ch .date,html.sd .ch-head .date{font-size:15px}
+html.sd .ch-head p,html.sd .sec-head p{font-size:17px;line-height:1.9}
+html.sd .gift .t{font-size:21px;font-weight:700}
+html.sd .gift p,html.sd .everyone p{font-size:15.5px;line-height:1.85}
+html.sd .everyone b{font-weight:700}
+html.sd .remember p{line-height:1.95}
+html.sd .memcard b{font-weight:700}
+html.sd .memcard small{font-size:14px;line-height:1.6}
+html.sd .shuffle h3{font-weight:700}
+html.sd .roll-cta h2{font-weight:700}
+html.sd .foot .who{font-weight:700}
+html.sd .btn{font-size:15.5px;font-weight:600;line-height:1.5}
+html.sd .crumb{padding:6px 10px 8px 14px;font-size:15px;font-weight:600}
+html.sd .mark{font-size:16px}
+html.sd .chip{padding:4px 4px 4px 14px;font-size:15px}
+html.sd .lb-who a{padding:3px 3px 3px 12px;font-size:14.5px}
+html.sd .search svg{left:auto;right:16px}
+html.sd .search input{padding:12px 46px 14px 18px;font-size:17px}
+html.sd .count div+div{border-left:0;border-right:1px solid rgba(248,241,228,.18)}
+html.sd .cr-roll .line{line-height:1.95}
+html.sd .cr-roll .nm span{font-weight:600}
+html.sd .cr-btn{font-size:15px}
+[dir=rtl] svg.dir{transform:scaleX(-1)}
+.me .role svg{width:18px;height:18px;vertical-align:-3px;margin-inline-end:6px;color:var(--madder)}
+
+/* credits: solo blocks and memorial lines */
+.cr-roll .blk.solo .nm span{font-size:clamp(26px,7vw,38px)}
+.cr-roll .blk.solo .nm img{width:64px;height:64px}
+.cr-roll .blk.solo .line{margin-top:12px;font-size:clamp(16px,4.1vw,19px);opacity:.85}
+.cr-roll .mem-cr{display:grid;justify-items:center;gap:8px;margin:0 auto 26px;max-width:540px}
+.cr-roll .mem-cr span{display:inline-flex;align-items:center;gap:12px;font-family:var(--f-en);font-size:clamp(22px,5.4vw,28px);line-height:1.4}
+.cr-roll .mem-cr img{width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(233,207,154,.6)}
+.cr-roll .mem-cr .line{font-size:clamp(16px,4.1vw,19px);opacity:.85}
