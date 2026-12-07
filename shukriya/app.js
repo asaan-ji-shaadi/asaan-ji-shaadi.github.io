@@ -31,8 +31,8 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function thumb(i) { return 'p/t/' + PH[i][0] + '.jpg'; }
   function web(i) { return 'p/w/' + PH[i][0] + '.jpg'; }
-  function face(p) { return 'p/f/' + p.s + '.jpg' + (p.s === 'chacha-aslam' ? '?v=2' : ''); }
-  function card(p) { return (isSd() ? 'cards/sd/' : 'cards/') + p.s + '.jpg?v=2'; }
+  function face(p) { return 'p/f/' + p.s + '.jpg?v=3'; }
+  function card(p) { return (isSd() ? 'cards/sd/' : 'cards/') + p.s + '.jpg?v=3'; }
   var evPos = {}; (function () { var c = {}; PH.forEach(function (ph, i) { c[ph[1]] = (c[ph[1]] || 0) + 1; evPos[i] = c[ph[1]]; }); })();
   function pad(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; }
   function dlName(i) { return 'Khalil-Shereen-' + EV[PH[i][1]].en.replace(/[^A-Za-z]+/g, '-').replace(/-+$/, '') + '-' + pad(evPos[i], 3) + '.jpg'; }
