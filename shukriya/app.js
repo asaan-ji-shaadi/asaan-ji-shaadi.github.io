@@ -502,7 +502,6 @@
       blk(L('Bhabhis', 'ڀاڀيون'), names(grp('bhabhis'))),
       blk(L('Cousins, in no particular order, so nobody fights', 'ڪزن، بنا ڪنهن ترتيب جي، ته جيئن ڪو به نه رُسي'), names(grp('cousins'))),
       blk(L('Family', 'مٽ مائٽ'), names(grp('relatives'))),
-      blk(L("Mami Anum's family", 'مامي انعم جو خاندان'), names(grp('anum'))),
       blk(L('Friends', 'دوست'), names(grp('friends'))),
       blk(L('Nikkah read by', 'نڪاح پڙهايو'), names([by('abdul-jabbar')])),
       blk(L('Witnesses to our Nikkah', 'اسان جي نڪاح جا شاهد'), names([by('ada-iftikhar'), by('ada-amjad')])),
