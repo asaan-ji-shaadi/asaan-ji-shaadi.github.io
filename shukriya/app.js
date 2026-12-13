@@ -287,7 +287,7 @@
   }
 
   function viewPerson(slug) {
-    var p = BY[slug]; if (!p) return null;
+    var p = BY[slug] || BY[{ 'friend-29': 'hakim-ali-shah' }[slug]]; if (!p) return null;
     var list = p.ph, n = list.length;
     var evs = EV.filter(function (e, ei) { return list.some(function (i) { return PH[i][1] === ei; }); }).map(evName);
     var co = {}; p.co.forEach(function (c) { co[P[c[0]].s] = c[1]; });
