@@ -4,6 +4,7 @@
   var BY = {}; P.forEach(function (p, i) { p.i = i; BY[p.s] = p; });
   var MEM = {}; (S.memorial || []).forEach(function (m) { MEM[m.s] = m; });
   var LOCK = window.LOCK || null; /* private link: only this one person's page */
+  var UR = !!window.UR; /* this private page reads in Urdu instead of Sindhi */
   var app = document.getElementById('app');
   var $ = function (id) { return document.getElementById(id); };
   var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -16,7 +17,9 @@
     LANG = lq ? lq[1] : (ls === 'en' ? 'en' : 'sd');
   } catch (e) {}
   function isSd() { return LANG === 'sd'; }
-  function L(en, sd) { return LANG === 'sd' ? sd : en; }
+  function L(en, sd, ur) { if (LANG !== 'sd') return en; if (!UR) return sd; if (ur === undefined) { try { console.warn('UR missing: ' + sd); } catch (e) {} return sd; } return ur; }
+  function U(sd, ur) { return UR ? ur : sd; }
+  function LC() { return UR ? 'ur' : 'sd'; }
   function nm(p) { return isSd() ? (p.nsd || p.sn) : p.sn; }
   function nmShort(p) { return nm(p).split(' (')[0]; }
   function role(p) { return isSd() ? (p.tsd || '') : (p.t || ''); }
@@ -25,26 +28,26 @@
   function evDate(e) { return isSd() ? (e.dateSd || e.date) : e.date; }
   function evLine(e) { return isSd() ? (e.lineSd || e.line) : e.line; }
   function memName(m) { return isSd() ? (m.nsd || m.n) : m.n; }
-  function photos(n) { return isSd() ? n + ' ' + (n === 1 ? 'تصوير' : 'تصويرون') : n + ' ' + (n === 1 ? 'photo' : 'photos'); }
-  function sdAttr() { return isSd() ? ' lang="sd" dir="rtl"' : ''; }
+  function photos(n) { return isSd() ? n + ' ' + (n === 1 ? U('تصوير', 'تصویر') : U('تصويرون', 'تصویریں')) : n + ' ' + (n === 1 ? 'photo' : 'photos'); }
+  function sdAttr() { return isSd() ? ' lang="' + LC() + '" dir="rtl"' : ''; }
 
   /* ---------- helpers ---------- */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function thumb(i) { return 'p/t/' + PH[i][0] + '.jpg'; }
   function web(i) { return 'p/w/' + PH[i][0] + '.jpg'; }
   function face(p) { return 'p/f/' + p.s + '.jpg?v=3'; }
-  function card(p) { return (isSd() ? 'cards/sd/' : 'cards/') + p.s + '.jpg?v=3'; }
+  function card(p) { return (isSd() ? (UR ? 'cards/ur/' : 'cards/sd/') : 'cards/') + p.s + '.jpg?v=3'; }
   var evPos = {}; (function () { var c = {}; PH.forEach(function (ph, i) { c[ph[1]] = (c[ph[1]] || 0) + 1; evPos[i] = c[ph[1]]; }); })();
   function pad(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; }
   function dlName(i) { return 'Khalil-Shereen-' + EV[PH[i][1]].en.replace(/[^A-Za-z]+/g, '-').replace(/-+$/, '') + '-' + pad(evPos[i], 3) + '.jpg'; }
   function fmtTime(hm) {
     if (!hm) return '';
     var h = +hm.slice(0, 2), m = hm.slice(3, 5), h12 = h % 12 || 12;
-    if (isSd()) return h12 + ':' + m + ' ' + (h < 4 ? 'رات' : h < 12 ? 'صبح' : h < 16 ? 'منجهند' : h < 19 ? 'شام' : 'رات');
+    if (isSd()) return h12 + ':' + m + ' ' + (h < 4 ? 'رات' : h < 12 ? 'صبح' : h < 16 ? U('منجهند', 'دوپہر') : h < 19 ? 'شام' : 'رات');
     return h12 + ':' + m + ' ' + (h >= 12 ? 'pm' : 'am');
   }
   function tagsOf(i) { return T[i] || []; }
-  function listJoin(a) { var and = isSd() ? ' ۽ ' : ' and ', com = isSd() ? '، ' : ', '; return a.length < 2 ? a.join('') : a.slice(0, -1).join(com) + and + a[a.length - 1]; }
+  function listJoin(a) { var and = isSd() ? U(' ۽ ', ' اور ') : ' and ', com = isSd() ? '، ' : ', '; return a.length < 2 ? a.join('') : a.slice(0, -1).join(com) + and + a[a.length - 1]; }
   function personURL(p) { if (LOCK) return here(); return location.protocol.indexOf('http') === 0 ? new URL(p.s, document.baseURI).href : S.base + p.s; }
   function here() { return location.href.split('#')[0]; }
   var toastT;
@@ -67,7 +70,7 @@
   }
   function band(b) { return '<div class="band' + (b ? ' bottom' : '') + '" aria-hidden="true"></div>'; }
   function signBlock(fromKhalil) {
-    if (isSd()) return '<div class="sign"><span class="with">پيار ۽ دعائن سان،</span><span class="who-sd">' + (fromKhalil ? 'خليل' : 'خليل ۽ شيرين') + '</span></div>';
+    if (isSd()) return '<div class="sign"><span class="with">' + U('پيار ۽ دعائن سان،', 'پیار اور دعاؤں کے ساتھ،') + '</span><span class="who-sd">' + (fromKhalil ? U('خليل', 'خلیل') : U('خليل ۽ شيرين', 'خلیل اور شیریں')) + '</span></div>';
     return '<div class="sign"><span class="with">With love and duas,</span><span class="who">' + (fromKhalil ? 'Khalil' : 'Khalil &amp; Shereen') + '</span></div>';
   }
   function pfTile(p, big) {
@@ -80,9 +83,9 @@
     return '<a class="chip" href="#/p/' + p.s + '"><img src="' + face(p) + '" alt="" loading="lazy" width="32" height="32"><span>' + esc(nm(p)) + '</span>' + (n ? '<em>' + n + '</em>' : '') + '</a>';
   }
   function topbar(backHref, backLabel) {
-    if (LOCK) return '<div class="topbar"><span></span><span class="mark">' + (isSd() ? '<b>خليل</b> ۽ <b>شيرين</b>' : '<b>K</b> &amp; <b>S</b>') + '</span></div>';
+    if (LOCK) return '<div class="topbar"><span></span><span class="mark">' + (isSd() ? U('<b>خليل</b> ۽ <b>شيرين</b>', '<b>خلیل</b> اور <b>شیریں</b>') : '<b>K</b> &amp; <b>S</b>') + '</span></div>';
     return '<div class="topbar"><a class="crumb" href="' + backHref + '">' + ICON.back + '<span>' + esc(backLabel) + '</span></a>' +
-      '<a class="mark" href="#/">' + (isSd() ? '<b>خليل</b> ۽ <b>شيرين</b>' : '<b>K</b> &amp; <b>S</b>') + '</a></div>';
+      '<a class="mark" href="#/">' + (isSd() ? U('<b>خليل</b> ۽ <b>شيرين</b>', '<b>خلیل</b> اور <b>شیریں</b>') : '<b>K</b> &amp; <b>S</b>') + '</a></div>';
   }
 
   /* ---------- justified gallery ---------- */
@@ -105,10 +108,10 @@
       html += '<div class="row">' + row.map(function (r) {
         var i = r.i, w = Math.floor(h * r.ar);
         var names = tagsOf(i).map(function (t) { return nm(P[t[0]]); });
-        var alt = isSd() ? evName(EV[PH[i][1]]) + ' جي تصوير' + (names.length ? '، ' + listJoin(names) + ' سان' : '') : EV[PH[i][1]].en + ' photo' + (names.length ? ' with ' + listJoin(names) : '');
+        var alt = isSd() ? evName(EV[PH[i][1]]) + U(' جي تصوير', ' کی تصویر') + (names.length ? '، ' + listJoin(names) + U(' سان', ' کے ساتھ') : '') : EV[PH[i][1]].en + ' photo' + (names.length ? ' with ' + listJoin(names) : '');
         return '<div class="tile" style="width:' + w + 'px;height:' + Math.round(h) + 'px">' +
           '<button class="open" type="button" data-k="' + r.k + '" aria-label="' + esc(alt) + '"><img src="' + thumb(i) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" width="' + PH[i][2] + '" height="' + PH[i][3] + '" onload="this.classList.add(\'in\')"></button>' +
-          '<a class="dl" href="' + web(i) + '" download="' + dlName(i) + '" aria-label="' + L('Download this photo', 'هي تصوير ڊائونلوڊ ڪريو') + '">' + ICON.dl + '</a></div>';
+          '<a class="dl" href="' + web(i) + '" download="' + dlName(i) + '" aria-label="' + L('Download this photo', 'هي تصوير ڊائونلوڊ ڪريو', 'یہ تصویر ڈاؤن لوڈ کریں') + '">' + ICON.dl + '</a></div>';
       }).join('') + '</div>';
       row = []; sum = 0;
     }
@@ -143,31 +146,31 @@
         var i = q.shift(); if (i === undefined) return Promise.resolve();
         return fetch(web(i)).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
           .then(function (b) { zip.file(dlName(i), b, { binary: true }); }, function () { fail++; })
-          .then(function () { done++; say(L('Collecting photos: ' + done + ' of ' + list.length, 'تصويرون گڏ ٿي رهيون آهن: ' + list.length + ' مان ' + done)); return worker(); });
+          .then(function () { done++; say(L('Collecting photos: ' + done + ' of ' + list.length, 'تصويرون گڏ ٿي رهيون آهن: ' + list.length + ' مان ' + done, 'تصویریں جمع ہو رہی ہیں: ' + list.length + ' میں سے ' + done)); return worker(); });
       }
       return Promise.all([worker(), worker(), worker(), worker()]).then(function () {
         if (fail === list.length) throw new Error('none');
-        say(L('Packing the zip...', 'زپ تيار ٿي رهي آهي...'));
+        say(L('Packing the zip...', 'زپ تيار ٿي رهي آهي...', 'زپ تیار ہو رہی ہے...'));
         return zip.generateAsync({ type: 'blob', compression: 'STORE' });
-      }).then(function (blob) { saveBlob(blob, name); say(L('Done. Check your downloads.', 'ٿي ويو. پنهنجا ڊائونلوڊ ڏسو.')); });
+      }).then(function (blob) { saveBlob(blob, name); say(L('Done. Check your downloads.', 'ٿي ويو. پنهنجا ڊائونلوڊ ڏسو.', 'ہو گیا۔ اپنے ڈاؤن لوڈز دیکھیں۔')); });
     }).catch(function () {
       say('');
-      toast(location.protocol === 'file:' ? L('Zip downloads work once the site is online. Single photos download fine.', 'زپ ڊائونلوڊ سائيٽ آن لائن هجڻ تي ڪم ڪندي. هڪ هڪ تصوير ڊائونلوڊ ٿي سگهي ٿي.') : L('Something went wrong. Please try again.', 'ڪجهه غلط ٿي ويو. مهرباني ڪري ٻيهر ڪوشش ڪريو.'));
+      toast(location.protocol === 'file:' ? L('Zip downloads work once the site is online. Single photos download fine.', 'زپ ڊائونلوڊ سائيٽ آن لائن هجڻ تي ڪم ڪندي. هڪ هڪ تصوير ڊائونلوڊ ٿي سگهي ٿي.', 'زپ ڈاؤن لوڈ سائٹ آن لائن ہونے پر کام کرے گا۔ ایک ایک تصویر ڈاؤن لوڈ ہو سکتی ہے۔') : L('Something went wrong. Please try again.', 'ڪجهه غلط ٿي ويو. مهرباني ڪري ٻيهر ڪوشش ڪريو.', 'کچھ غلط ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔'));
     }).then(function () { btn.disabled = false; btn.querySelector('span').textContent = label; });
   }
   function zipButtons(list, base) {
     var CH = 100, parts = [];
-    if (list.length <= 120) parts.push([list, L('Download all ' + list.length + ' photos', 'سڀ ' + list.length + ' تصويرون ڊائونلوڊ ڪريو'), base + '.zip']);
+    if (list.length <= 120) parts.push([list, L('Download all ' + list.length + ' photos', 'سڀ ' + list.length + ' تصويرون ڊائونلوڊ ڪريو', 'ساری ' + list.length + ' تصویریں ڈاؤن لوڈ کریں'), base + '.zip']);
     else for (var s = 0; s < list.length; s += CH) {
       var e = Math.min(list.length, s + CH);
-      parts.push([list.slice(s, e), L((s + 1) + ' to ' + e, (s + 1) + ' کان ' + e), base + ' (' + (s + 1) + '-' + e + ').zip']);
+      parts.push([list.slice(s, e), L((s + 1) + ' to ' + e, (s + 1) + ' کان ' + e, (s + 1) + ' سے ' + e), base + ' (' + (s + 1) + '-' + e + ').zip']);
     }
     return parts;
   }
   function renderZip(host, list, base, solid) {
     var parts = zipButtons(list, base);
     if (parts.length === 1) host.innerHTML = '<button class="btn' + (solid ? ' solid' : '') + '" type="button" data-z="0">' + ICON.zip + '<span>' + parts[0][1] + '</span></button>';
-    else host.innerHTML = '<div class="parts"><span class="parts-cap">' + L('Download all ' + list.length + ' photos, in zips of 100', 'سڀ ' + list.length + ' تصويرون ڊائونلوڊ ڪريو، 100 جي زپ ۾') + '</span><div class="parts-row">' +
+    else host.innerHTML = '<div class="parts"><span class="parts-cap">' + L('Download all ' + list.length + ' photos, in zips of 100', 'سڀ ' + list.length + ' تصويرون ڊائونلوڊ ڪريو، 100 جي زپ ۾', 'ساری ' + list.length + ' تصویریں ڈاؤن لوڈ کریں، 100 کی زپ میں') + '</span><div class="parts-row">' +
       parts.map(function (pt, k) { return '<button class="btn sm' + (k === 0 && solid ? ' solid' : '') + '" type="button" data-z="' + k + '">' + ICON.dl + '<span>' + pt[1] + '</span></button>'; }).join('') + '</div></div>';
     var prog = host.parentNode.querySelector('.prog');
     host.addEventListener('click', function (e) { var b = e.target.closest('[data-z]'); if (!b) return; var pt = parts[+b.dataset.z]; zipDownload(pt[0], pt[2], b, prog); });
@@ -293,35 +296,35 @@
     var list = p.ph, n = list.length;
     var evs = EV.filter(function (e, ei) { return list.some(function (i) { return PH[i][1] === ei; }); }).map(evName);
     var co = {}; p.co.forEach(function (c) { co[P[c[0]].s] = c[1]; });
-    var cells = [[n, L(n === 1 ? 'Photo' : 'Photos', n === 1 ? 'تصوير' : 'تصويرون')]];
-    if (p.s === 'khalil') cells.push([co.shereen || 0, L('With Shereen', 'شيرين سان گڏ')]);
-    else if (p.s === 'shereen') cells.push([co.khalil || 0, L('With Khalil', 'خليل سان گڏ')]);
-    else { if (co.khalil) cells.push([co.khalil, L('With the groom', 'گهوٽ سان گڏ')]); if (co.shereen) cells.push([co.shereen, L('With the bride', 'ڪنوار سان گڏ')]); }
+    var cells = [[n, L(n === 1 ? 'Photo' : 'Photos', n === 1 ? 'تصوير' : 'تصويرون', n === 1 ? 'تصویر' : 'تصویریں')]];
+    if (p.s === 'khalil') cells.push([co.shereen || 0, L('With Shereen', 'شيرين سان گڏ', 'شیریں کے ساتھ')]);
+    else if (p.s === 'shereen') cells.push([co.khalil || 0, L('With Khalil', 'خليل سان گڏ', 'خلیل کے ساتھ')]);
+    else { if (co.khalil) cells.push([co.khalil, L('With the groom', 'گهوٽ سان گڏ', 'دولہا کے ساتھ')]); if (co.shereen) cells.push([co.shereen, L('With the bride', 'ڪنوار سان گڏ', 'دلہن کے ساتھ')]); }
     var couple = p.g === 'couple';
     var buddies = LOCK ? [] : p.co.filter(function (c) { var s = P[c[0]].s; return couple || (s !== 'khalil' && s !== 'shereen'); }).slice(0, 6);
-    var first = PH[list[0]], firstTxt = first ? evName(EV[first[1]]) + (first[6] ? L(', ', '، ') + fmtTime(first[6]) : '') : '';
+    var first = PH[list[0]], firstTxt = first ? evName(EV[first[1]]) + (first[6] ? L(', ', '، ', '، ') + fmtTime(first[6]) : '') : '';
     var sign = couple ? '' : signBlock(p.sg === 'k');
     var r = role(p);
     var waText = isSd()
-      ? (couple ? '' : nm(p) + '، ') + 'خليل ۽ شيرين اوهان لاءِ مهربانيءَ جو هڪ صفحو ٺاهيو آهي، جنهن ۾ شادي جون اوهان جون سڀ تصويرون آهن. هتي کوليو: ' + personURL(p)
+      ? (couple ? '' : nm(p) + '، ') + U('خليل ۽ شيرين اوهان لاءِ مهربانيءَ جو هڪ صفحو ٺاهيو آهي، جنهن ۾ شادي جون اوهان جون سڀ تصويرون آهن. هتي کوليو: ', 'خلیل اور شیریں نے آپ کے لیے شکریے کا ایک صفحہ بنایا ہے، جس میں شادی کی آپ کی ساری تصویریں ہیں۔ یہاں کھولیں: ') + personURL(p)
       : (couple ? '' : p.sn + ', ') + 'Khalil and Shereen made a thank-you page with every photo of you from the wedding. Open it here: ' + personURL(p);
     return {
-      html: band() + topbar('#/', L('Everyone', 'سڀ')) + '<div class="view">' +
+      html: band() + topbar('#/', L('Everyone', 'سڀ', 'سب')) + '<div class="view">' +
         '<header class="me"><div class="ring"><img src="' + face(p) + '" alt="' + esc(nm(p)) + '" width="190" height="190"></div>' +
-          '<span class="kicker">' + (couple ? L('Starring', 'مکيه ڪردار') : L('A thank-you for', 'اوهان جي مهرباني')) + '</span><h1>' + esc(nm(p)) + '</h1>' + (r ? '<span class="role">' + (p.s === 'shoaib' ? ICON.cam : '') + esc(r) + '</span>' : '') + '</header>' +
+          '<span class="kicker">' + (couple ? L('Starring', 'مکيه ڪردار', 'مرکزی کردار') : L('A thank-you for', 'اوهان جي مهرباني', 'آپ کا شکریہ')) + '</span><h1>' + esc(nm(p)) + '</h1>' + (r ? '<span class="role">' + (p.s === 'shoaib' ? ICON.cam : '') + esc(r) + '</span>' : '') + '</header>' +
         '<div class="note"><figure class="poem" style="margin:0 auto"><p>' + esc(note(p)) + '</p></figure>' + sign + '</div>' +
         '<div class="count stats" style="--n:' + cells.length + '">' + cells.map(function (c) { return '<div><b>' + c[0] + '</b><span>' + c[1] + '</span></div>'; }).join('') + '</div>' +
-        '<p class="where"><span>' + L('Where we saw you', 'اسان اوهان کي ڪٿي ڏٺو') + '</span>' + esc(evs.join(' · ')) + '</p>' +
-        (buddies.length ? '<div class="buddies"><div class="cap">' + L('Most often in a photo with', 'گهڻو ڪري هنن سان گڏ تصويرن ۾') + '</div><div class="chips">' + buddies.map(function (c) { return chip(P[c[0]], c[1]); }).join('') + '</div></div>' : '') +
+        '<p class="where"><span>' + L('Where we saw you', 'اسان اوهان کي ڪٿي ڏٺو', 'ہم نے آپ کو کہاں دیکھا') + '</span>' + esc(evs.join(' · ')) + '</p>' +
+        (buddies.length ? '<div class="buddies"><div class="cap">' + L('Most often in a photo with', 'گهڻو ڪري هنن سان گڏ تصويرن ۾', 'زیادہ تر ان کے ساتھ تصویروں میں') + '</div><div class="chips">' + buddies.map(function (c) { return chip(P[c[0]], c[1]); }).join('') + '</div></div>' : '') +
         '<div class="gifts">' +
-          '<div class="gift"><span class="t">' + L('Your photos', 'اوهان جون تصويرون') + '</span><p>' + L('All ' + photos(n) + ' you are in, in one zip. ' + (firstTxt ? 'Your first one: ' + esc(firstTxt) + '.' : ''), 'اوهان جون سڀ ' + photos(n) + '، هڪ زپ ۾. ' + (firstTxt ? 'پهرين تصوير: ' + esc(firstTxt) + '.' : '')) + '</p><div class="bar" id="zipHost" style="margin:0"></div><p class="prog"></p></div>' +
-          (p.vd && p.vd.length ? '<div class="gift"><span class="t">' + L('Your videos', 'اوهان جون وڊيوز') + '</span><p>' + L('You are in ' + (p.vd.length === 1 ? 'a video' : p.vd.length + ' videos') + ' too. Tap one to watch or download it.', 'اوهان ' + p.vd.length + ' وڊيوز ۾ پڻ آهيو. ڏسڻ يا ڊائونلوڊ ڪرڻ لاءِ دٻايو.') + '</p><div class="bar" style="margin:0">' + p.vd.map(function (v, k) { return '<a class="btn' + (k ? '' : ' solid') + '" href="https://drive.google.com/file/d/' + encodeURIComponent(v[1]) + '/view" target="_blank" rel="noopener">' + ICON.vid + '<span>' + esc(evName(EV[v[2]])) + (v[3] ? L(', ', '، ') + fmtTime(v[3]) : '') + '</span></a>'; }).join('') + '</div></div>' : '') +
-          '<div class="gift"><span class="t">' + L('Your keepsake card', 'اوهان جو يادگار ڪارڊ') + '</span><div class="card-prev"><img src="' + card(p) + '" alt="' + esc(L('Keepsake card for ', 'يادگار ڪارڊ: ') + nm(p)) + '" loading="lazy"></div><p>' + L('Made just for you. Perfect for your WhatsApp status.', 'خاص اوهان لاءِ ٺهيل. واٽس ايپ اسٽيٽس لاءِ بهترين.') + '</p><a class="btn solid" href="' + card(p) + '" download="Shukriya ' + esc(p.sn) + '.jpg">' + ICON.dl + '<span>' + L('Save the card', 'ڪارڊ محفوظ ڪريو') + '</span></a></div>' +
-          '<div class="gift"><span class="t">' + (couple ? L('Send it to family', 'گهر وارن ڏانهن موڪليو') : L('Send it to ' + esc(nmShort(p)), esc(nmShort(p)) + ' ڏانهن موڪليو')) + '</span><p>' + L('Each person has their own link. When they open it, the card is addressed to them.', 'هر ڪنهن جي پنهنجي لنڪ آهي. جڏهن اهي کوليندا، ڪارڊ تي سندن نالو هوندو.') + '</p>' +
-            '<a class="btn wa" href="https://wa.me/?text=' + encodeURIComponent(waText) + '" target="_blank" rel="noopener">' + ICON.wa + '<span>' + L('Send on WhatsApp', 'واٽس ايپ تي موڪليو') + '</span></a>' +
-            '<button class="btn" type="button" id="copyLink">' + ICON.link + '<span>' + L('Copy link', 'لنڪ ڪاپي ڪريو') + '</span></button></div>' +
+          '<div class="gift"><span class="t">' + L('Your photos', 'اوهان جون تصويرون', 'آپ کی تصویریں') + '</span><p>' + L('All ' + photos(n) + ' you are in, in one zip. ' + (firstTxt ? 'Your first one: ' + esc(firstTxt) + '.' : ''), 'اوهان جون سڀ ' + photos(n) + '، هڪ زپ ۾. ' + (firstTxt ? 'پهرين تصوير: ' + esc(firstTxt) + '.' : ''), 'آپ کی ساری ' + photos(n) + '، ایک زپ میں۔ ' + (firstTxt ? 'پہلی تصویر: ' + esc(firstTxt) + '۔' : '')) + '</p><div class="bar" id="zipHost" style="margin:0"></div><p class="prog"></p></div>' +
+          (p.vd && p.vd.length ? '<div class="gift"><span class="t">' + L('Your videos', 'اوهان جون وڊيوز', 'آپ کی ویڈیوز') + '</span><p>' + L('You are in ' + (p.vd.length === 1 ? 'a video' : p.vd.length + ' videos') + ' too. Tap one to watch or download it.', 'اوهان ' + p.vd.length + ' وڊيوز ۾ پڻ آهيو. ڏسڻ يا ڊائونلوڊ ڪرڻ لاءِ دٻايو.', 'آپ ' + p.vd.length + ' ویڈیوز میں بھی ہیں۔ دیکھنے یا ڈاؤن لوڈ کرنے کے لیے ٹیپ کریں۔') + '</p><div class="bar" style="margin:0">' + p.vd.map(function (v, k) { return '<a class="btn' + (k ? '' : ' solid') + '" href="https://drive.google.com/file/d/' + encodeURIComponent(v[1]) + '/view" target="_blank" rel="noopener">' + ICON.vid + '<span>' + esc(evName(EV[v[2]])) + (v[3] ? L(', ', '، ', '، ') + fmtTime(v[3]) : '') + '</span></a>'; }).join('') + '</div></div>' : '') +
+          '<div class="gift"><span class="t">' + L('Your keepsake card', 'اوهان جو يادگار ڪارڊ', 'آپ کا یادگار کارڈ') + '</span><div class="card-prev"><img src="' + card(p) + '" alt="' + esc(L('Keepsake card for ', 'يادگار ڪارڊ: ', 'یادگار کارڈ: ') + nm(p)) + '" loading="lazy"></div><p>' + L('Made just for you. Perfect for your WhatsApp status.', 'خاص اوهان لاءِ ٺهيل. واٽس ايپ اسٽيٽس لاءِ بهترين.', 'خاص آپ کے لیے بنایا گیا۔ واٹس ایپ اسٹیٹس کے لیے بہترین۔') + '</p><a class="btn solid" href="' + card(p) + '" download="Shukriya ' + esc(p.sn) + '.jpg">' + ICON.dl + '<span>' + L('Save the card', 'ڪارڊ محفوظ ڪريو', 'کارڈ محفوظ کریں') + '</span></a></div>' +
+          '<div class="gift"><span class="t">' + (couple ? L('Send it to family', 'گهر وارن ڏانهن موڪليو', 'گھر والوں کو بھیجیں') : L('Send it to ' + esc(nmShort(p)), esc(nmShort(p)) + ' ڏانهن موڪليو', esc(nmShort(p)) + ' کو بھیجیں')) + '</span><p>' + L('Each person has their own link. When they open it, the card is addressed to them.', 'هر ڪنهن جي پنهنجي لنڪ آهي. جڏهن اهي کوليندا، ڪارڊ تي سندن نالو هوندو.', 'ہر کسی کا اپنا لنک ہے۔ جب وہ اسے کھولیں گے تو کارڈ پر ان کا نام ہوگا۔') + '</p>' +
+            '<a class="btn wa" href="https://wa.me/?text=' + encodeURIComponent(waText) + '" target="_blank" rel="noopener">' + ICON.wa + '<span>' + L('Send on WhatsApp', 'واٽس ايپ تي موڪليو', 'واٹس ایپ پر بھیجیں') + '</span></a>' +
+            '<button class="btn" type="button" id="copyLink">' + ICON.link + '<span>' + L('Copy link', 'لنڪ ڪاپي ڪريو', 'لنک کاپی کریں') + '</span></button></div>' +
         '</div>' +
-        '<section class="sec" style="padding-top:44px"><div class="sec-head"><span class="kicker">' + photos(n) + '</span><h2>' + L('Every photo of you', 'اوهان جي هر تصوير') + '</h2><div class="rule" aria-hidden="true"></div></div><div class="gal" id="gal"></div></section>' +
+        '<section class="sec" style="padding-top:44px"><div class="sec-head"><span class="kicker">' + photos(n) + '</span><h2>' + L('Every photo of you', 'اوهان جي هر تصوير', 'آپ کی ہر تصویر') + '</h2><div class="rule" aria-hidden="true"></div></div><div class="gal" id="gal"></div></section>' +
         (LOCK ? '' : '<nav class="next-ch"><a class="crumb" href="#/">' + ICON.back + '<span>' + L('Find someone else', 'ڪنهن ٻئي کي ڳوليو') + '</span></a><a class="crumb" href="#/credits"><span>' + L('Roll the credits', 'سڀني جا نالا') + '</span>' + ICON.fwd + '</a></nav>') +
       '</div>' + band(true),
       after: function () {
@@ -329,7 +332,7 @@
         renderZip($('zipHost'), list, 'Shukriya - ' + p.sn, true);
         $('copyLink').onclick = function () {
           var u = personURL(p);
-          (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast(L('Link copied. Paste it anywhere.', 'لنڪ ڪاپي ٿي وئي. ڪٿي به پيسٽ ڪريو.')); }, function () { prompt(L('Copy this link', 'هي لنڪ ڪاپي ڪريو'), u); });
+          (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast(L('Link copied. Paste it anywhere.', 'لنڪ ڪاپي ٿي وئي. ڪٿي به پيسٽ ڪريو.', 'لنک کاپی ہو گیا۔ کہیں بھی پیسٹ کریں۔')); }, function () { prompt(L('Copy this link', 'هي لنڪ ڪاپي ڪريو', 'یہ لنک کاپی کریں'), u); });
         };
       },
       list: list
@@ -376,10 +379,10 @@
   }
   function pageTitle(r) {
     if (r.kind === 'm' && MEM[r.id]) return L('In loving memory of ' + MEM[r.id].n, memName(MEM[r.id]) + ' جي پياري ياد ۾');
-    if (r.kind === 'p' && BY[r.id]) return L('Shukriya, ' + BY[r.id].sn, 'مهرباني، ' + nm(BY[r.id]));
+    if (r.kind === 'p' && BY[r.id]) return L('Shukriya, ' + BY[r.id].sn, 'مهرباني، ' + nm(BY[r.id]), 'شکریہ، ' + nm(BY[r.id]));
     var e = r.kind === 'c' && EV.find(function (x) { return x.id === r.id; });
-    if (e) return evName(e) + L(' · Khalil & Shereen', ' · خليل ۽ شيرين');
-    return L('Shukriya · Khalil & Shereen', 'مهرباني · خليل ۽ شيرين');
+    if (e) return evName(e) + L(' · Khalil & Shereen', ' · خليل ۽ شيرين', ' · خلیل اور شیریں');
+    return L('Shukriya · Khalil & Shereen', 'مهرباني · خليل ۽ شيرين', 'شکریہ · خلیل اور شیریں');
   }
   function route() {
     var r = parse(location.hash);
@@ -434,9 +437,9 @@
     pre.onload = function () { if (lbList !== list || lbK !== k) return; img.src = pre.src; img.style.opacity = 1; drawRings(i); };
     pre.src = web(i);
     img.alt = evName(EV[PH[i][1]]);
-    $('lbCap').textContent = evName(EV[PH[i][1]]) + (PH[i][6] ? ' · ' + fmtTime(PH[i][6]) : '') + ' · ' + L((k + 1) + ' of ' + list.length, list.length + ' مان ' + (k + 1));
+    $('lbCap').textContent = evName(EV[PH[i][1]]) + (PH[i][6] ? ' · ' + fmtTime(PH[i][6]) : '') + ' · ' + L((k + 1) + ' of ' + list.length, list.length + ' مان ' + (k + 1), list.length + ' میں سے ' + (k + 1));
     var tg = tagsOf(i);
-    $('lbWho').innerHTML = tg.length ? tg.map(function (t) { var p = P[t[0]]; return '<a href="#/p/' + p.s + '"><img src="' + face(p) + '" alt="" width="28" height="28">' + esc(nm(p)) + '</a>'; }).join('') : '<span class="none">' + L('Nobody we could name in this one. Is it you?', 'هن تصوير ۾ ڪنهن کي سڃاڻي نه سگهياسين. ڇا هي اوهان آهيو؟') + '</span>';
+    $('lbWho').innerHTML = tg.length ? tg.map(function (t) { var p = P[t[0]]; return '<a href="#/p/' + p.s + '"><img src="' + face(p) + '" alt="" width="28" height="28">' + esc(nm(p)) + '</a>'; }).join('') : '<span class="none">' + L('Nobody we could name in this one. Is it you?', 'هن تصوير ۾ ڪنهن کي سڃاڻي نه سگهياسين. ڇا هي اوهان آهيو؟', 'اس تصویر میں ہم کسی کو پہچان نہیں سکے۔ کیا یہ آپ ہیں؟') + '</span>';
     $('lbRingBtn').hidden = !tg.length;
     var dl = $('lbDl'); dl.href = web(i); dl.setAttribute('download', dlName(i));
     [list[k + 1], list[k - 1]].forEach(function (j) { if (j != null) { var im = new Image(); im.src = web(j); } });
@@ -501,7 +504,7 @@
     return [
       '<div class="blk" style="padding-top:8vh"><div class="pre">' + L('Khalil &amp; Shereen present', 'خليل ۽ شيرين پيش ڪن ٿا') + '</div></div>',
       '<div class="blk"><div class="title" lang="sd" dir="rtl">اسان جي شادي</div>' + (isSd() ? '' : '<div class="title-en">Asaan ji Shaadi</div>') + '<div class="line" style="margin-top:14px">' + L('A wedding three years in the making.<br>Filmed on every phone in the family.', 'ٽن سالن جي انتظار کانپوءِ ٿيندڙ شادي.<br>خاندان جي هر فون تي فلمايل.') + '</div></div>',
-      blk(L('Starring', 'مکيه ڪردار'), names([by('khalil'), by('shereen')]), 'star'),
+      blk(L('Starring', 'مکيه ڪردار', 'مرکزی کردار'), names([by('khalil'), by('shereen')]), 'star'),
       blk(L('With the duas of', 'جن جي دعائن سان'), names(grp('parents'))),
       blk(L('Brother of the groom, sister of the bride', 'گهوٽ جو ڀاءُ، ڪنوار جي ڀيڻ'), names(grp('siblings'))),
       blk(L('Our elders', 'اسان جا وڏا'), names(grp('elders'))),
@@ -546,7 +549,7 @@
   }
   function closeCreditsUser() { if (parse(location.hash).credits) { if (history.length > 1) history.back(); else location.hash = '#/'; } else closeCredits(); }
   $('crClose').onclick = closeCreditsUser;
-  $('crPause').onclick = function () { crPaused = !crPaused; this.textContent = crPaused ? L('Play', 'هلايو') : L('Pause', 'روڪيو'); this.dataset.paused = crPaused ? '1' : ''; };
+  $('crPause').onclick = function () { crPaused = !crPaused; this.textContent = crPaused ? L('Play', 'هلايو', 'چلائیں') : L('Pause', 'روڪيو', 'روکیں'); this.dataset.paused = crPaused ? '1' : ''; };
   $('credits').addEventListener('wheel', function (e) { crY = Math.min(innerHeight, Math.max(crEnd, crY - e.deltaY)); }, { passive: true });
   (function () { var y0 = null; var c = $('credits');
     c.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; crPaused = true; }, { passive: true });
@@ -565,7 +568,7 @@
   sb.onclick = function () {
     if (song.paused) { song.muted = false; song.play(); sb.classList.remove('muted'); }
     else { song.muted = !song.muted; sb.classList.toggle('muted', song.muted); }
-    sb.setAttribute('aria-label', song.muted || song.paused ? L('Play music', 'موسيقي هلايو') : L('Mute music', 'موسيقي بند ڪريو'));
+    sb.setAttribute('aria-label', song.muted || song.paused ? L('Play music', 'موسيقي هلايو', 'موسیقی چلائیں') : L('Mute music', 'موسيقي بند ڪريو', 'موسیقی بند کریں'));
   };
 
   /* ---------- static labels, language switch ---------- */
@@ -577,26 +580,26 @@
     } else if (r0.kind === 'p' && BY[r0.id]) {
       var p0 = BY[r0.id];
       $('coverFor').hidden = false; $('coverStar').hidden = true;
-      $('coverAv').src = face(p0); $('coverTo').textContent = p0.g === 'couple' ? L('Starring ' + p0.sn, 'مکيه ڪردار: ' + nm(p0)) : L('For ' + p0.sn, nm(p0) + ' لاءِ');
+      $('coverAv').src = face(p0); $('coverTo').textContent = p0.g === 'couple' ? L('Starring ' + p0.sn, 'مکيه ڪردار: ' + nm(p0), 'مرکزی کردار: ' + nm(p0)) : L('For ' + p0.sn, nm(p0) + ' لاءِ', nm(p0) + ' کے لیے');
     }
-    if (isSd()) { $('coverTo').setAttribute('lang', 'sd'); $('coverTo').setAttribute('dir', 'rtl'); } else { $('coverTo').removeAttribute('lang'); $('coverTo').removeAttribute('dir'); }
+    if (isSd()) { $('coverTo').setAttribute('lang', LC()); $('coverTo').setAttribute('dir', 'rtl'); } else { $('coverTo').removeAttribute('lang'); $('coverTo').removeAttribute('dir'); }
   }
   function applyStatic() {
     var html = document.documentElement;
     html.classList.toggle('sd', isSd());
-    html.setAttribute('lang', isSd() ? 'sd' : 'en');
+    html.setAttribute('lang', isSd() ? LC() : 'en');
     app.setAttribute('dir', isSd() ? 'rtl' : 'ltr');
-    app.setAttribute('lang', isSd() ? 'sd' : 'en');
-    $('lbRingBtn').querySelector('span').textContent = L("Who's here", 'هن ۾ ڪير آهي');
-    $('lbDl').querySelector('span').textContent = L('Download', 'ڊائونلوڊ');
-    $('lbClose').setAttribute('aria-label', L('Close', 'بند ڪريو'));
-    $('crClose').textContent = L('Close', 'بند ڪريو');
-    $('crPause').textContent = crPaused ? L('Play', 'هلايو') : L('Pause', 'روڪيو');
-    var cr = $('crRoll'); cr.setAttribute('dir', isSd() ? 'rtl' : 'ltr'); cr.setAttribute('lang', isSd() ? 'sd' : 'en');
+    app.setAttribute('lang', isSd() ? LC() : 'en');
+    $('lbRingBtn').querySelector('span').textContent = L("Who's here", 'هن ۾ ڪير آهي', 'اس میں کون ہے');
+    $('lbDl').querySelector('span').textContent = L('Download', 'ڊائونلوڊ', 'ڈاؤن لوڈ');
+    $('lbClose').setAttribute('aria-label', L('Close', 'بند ڪريو', 'بند کریں'));
+    $('crClose').textContent = L('Close', 'بند ڪريو', 'بند کریں');
+    $('crPause').textContent = crPaused ? L('Play', 'هلايو', 'چلائیں') : L('Pause', 'روڪيو', 'روکیں');
+    var cr = $('crRoll'); cr.setAttribute('dir', isSd() ? 'rtl' : 'ltr'); cr.setAttribute('lang', isSd() ? LC() : 'en');
     var sw = $('langSw');
     if (sw) {
-      sw.innerHTML = isSd() ? '<span class="g" aria-hidden="true">A</span><span>English</span>' : '<span class="g" aria-hidden="true">س</span><span class="sdw" lang="sd">سنڌي</span>';
-      sw.setAttribute('aria-label', isSd() ? 'Read in English' : 'سنڌي ۾ پڙهو');
+      sw.innerHTML = isSd() ? '<span class="g" aria-hidden="true">A</span><span>English</span>' : (UR ? '<span class="g" aria-hidden="true">ا</span><span class="sdw" lang="ur">اردو</span>' : '<span class="g" aria-hidden="true">س</span><span class="sdw" lang="sd">سنڌي</span>');
+      sw.setAttribute('aria-label', isSd() ? 'Read in English' : U('سنڌي ۾ پڙهو', 'اردو میں پڑھیں'));
     }
     document.querySelectorAll('.langpick button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === LANG ? 'true' : 'false'); });
     coverFor();
