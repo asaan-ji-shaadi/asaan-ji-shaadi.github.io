@@ -3,6 +3,7 @@
   var S = window.SITE, P = S.people, PH = S.photos, T = S.tags, EV = S.events;
   var BY = {}; P.forEach(function (p, i) { p.i = i; BY[p.s] = p; });
   var MEM = {}; (S.memorial || []).forEach(function (m) { MEM[m.s] = m; });
+  var LOCK = window.LOCK || null; /* private link: only this one person's page */
   var app = document.getElementById('app');
   var $ = function (id) { return document.getElementById(id); };
   var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -44,7 +45,7 @@
   }
   function tagsOf(i) { return T[i] || []; }
   function listJoin(a) { var and = isSd() ? ' ۽ ' : ' and ', com = isSd() ? '، ' : ', '; return a.length < 2 ? a.join('') : a.slice(0, -1).join(com) + and + a[a.length - 1]; }
-  function personURL(p) { return location.protocol.indexOf('http') === 0 ? new URL(p.s, document.baseURI).href : S.base + p.s; }
+  function personURL(p) { if (LOCK) return here(); return location.protocol.indexOf('http') === 0 ? new URL(p.s, document.baseURI).href : S.base + p.s; }
   function here() { return location.href.split('#')[0]; }
   var toastT;
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3200); }
@@ -79,6 +80,7 @@
     return '<a class="chip" href="#/p/' + p.s + '"><img src="' + face(p) + '" alt="" loading="lazy" width="32" height="32"><span>' + esc(nm(p)) + '</span>' + (n ? '<em>' + n + '</em>' : '') + '</a>';
   }
   function topbar(backHref, backLabel) {
+    if (LOCK) return '<div class="topbar"><span></span><span class="mark">' + (isSd() ? '<b>خليل</b> ۽ <b>شيرين</b>' : '<b>K</b> &amp; <b>S</b>') + '</span></div>';
     return '<div class="topbar"><a class="crumb" href="' + backHref + '">' + ICON.back + '<span>' + esc(backLabel) + '</span></a>' +
       '<a class="mark" href="#/">' + (isSd() ? '<b>خليل</b> ۽ <b>شيرين</b>' : '<b>K</b> &amp; <b>S</b>') + '</a></div>';
   }
@@ -296,7 +298,7 @@
     else if (p.s === 'shereen') cells.push([co.khalil || 0, L('With Khalil', 'خليل سان گڏ')]);
     else { if (co.khalil) cells.push([co.khalil, L('With the groom', 'گهوٽ سان گڏ')]); if (co.shereen) cells.push([co.shereen, L('With the bride', 'ڪنوار سان گڏ')]); }
     var couple = p.g === 'couple';
-    var buddies = p.co.filter(function (c) { var s = P[c[0]].s; return couple || (s !== 'khalil' && s !== 'shereen'); }).slice(0, 6);
+    var buddies = LOCK ? [] : p.co.filter(function (c) { var s = P[c[0]].s; return couple || (s !== 'khalil' && s !== 'shereen'); }).slice(0, 6);
     var first = PH[list[0]], firstTxt = first ? evName(EV[first[1]]) + (first[6] ? L(', ', '، ') + fmtTime(first[6]) : '') : '';
     var sign = couple ? '' : signBlock(p.sg === 'k');
     var r = role(p);
@@ -320,7 +322,7 @@
             '<button class="btn" type="button" id="copyLink">' + ICON.link + '<span>' + L('Copy link', 'لنڪ ڪاپي ڪريو') + '</span></button></div>' +
         '</div>' +
         '<section class="sec" style="padding-top:44px"><div class="sec-head"><span class="kicker">' + photos(n) + '</span><h2>' + L('Every photo of you', 'اوهان جي هر تصوير') + '</h2><div class="rule" aria-hidden="true"></div></div><div class="gal" id="gal"></div></section>' +
-        '<nav class="next-ch"><a class="crumb" href="#/">' + ICON.back + '<span>' + L('Find someone else', 'ڪنهن ٻئي کي ڳوليو') + '</span></a><a class="crumb" href="#/credits"><span>' + L('Roll the credits', 'سڀني جا نالا') + '</span>' + ICON.fwd + '</a></nav>' +
+        (LOCK ? '' : '<nav class="next-ch"><a class="crumb" href="#/">' + ICON.back + '<span>' + L('Find someone else', 'ڪنهن ٻئي کي ڳوليو') + '</span></a><a class="crumb" href="#/credits"><span>' + L('Roll the credits', 'سڀني جا نالا') + '</span>' + ICON.fwd + '</a></nav>') +
       '</div>' + band(true),
       after: function () {
         gallery($('gal'), list);
@@ -358,6 +360,11 @@
   /* ---------- router ---------- */
   var current = { base: null, list: null }, scrolls = {};
   function parse(h) {
+    var r = parse0(h);
+    if (LOCK && !(r.kind === 'p' && r.id === LOCK)) return { base: '/p/' + LOCK, kind: 'p', id: LOCK, photo: null };
+    return r;
+  }
+  function parse0(h) {
     h = (h || '').replace(/^#/, '');
     var m;
     if ((m = h.match(/^\/p\/([a-z0-9-]+)(?:\/(\d+))?/))) return { base: '/p/' + m[1], kind: 'p', id: m[1], photo: m[2] };
