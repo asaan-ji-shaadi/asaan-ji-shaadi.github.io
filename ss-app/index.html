@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarkaar & Shereen</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3b1758">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f0fc,#140b1d);--card:light-dark(#fff,#211330);--soft:light-dark(#ece1f8,#2c1a3e);--ink:light-dark(#24122f,#f2e9fb);--muted:light-dark(#6d5b7a,#b8a6c9);--plum:#3b1758;--plum2:#4f2275;--pink:#ff4f87;--line:light-dark(#e2d4f1,#3a2650)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h2{font:400 32px/1.05 "DM Serif Display",Georgia,serif;margin:0 0 6px}
+.wrap{max-width:620px;margin:0 auto;padding:0 18px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.muted{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.band{background:var(--plum);color:#fbf5ff;padding:18px 0 26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.who{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.who button{min-height:32px;padding:0 12px;background:#fff;color:var(--plum);margin-inline-start:6px}
+.count{text-align:center;margin-top:18px}
+.big{font:400 92px/1 "DM Serif Display",Georgia,serif}
+.since{font-size:15px;opacity:.85}
+.heart{display:block;margin:22px auto 6px;width:190px;height:172px;position:relative;background:none;padding:0;border-radius:24px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.heart svg{position:absolute;inset:0;width:100%;height:100%}
+.heart .fill{clip-path:inset(100% 0 0 0);transition:clip-path .9s linear}
+.heart.on .fill,.heart.done .fill{clip-path:inset(0 0 0 0)}
+.heart.done{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.12)}}
+.hint{text-align:center;font-weight:700;font-size:17px}
+.tally{text-align:center;font-size:14px;opacity:.85;margin-top:4px}
+.send{background:#fff;color:var(--ink);border-radius:20px;padding:16px;margin-top:16px;display:none}
+.send.show{display:block}
+.send p{margin:0 0 12px;font-size:18px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wa{display:inline-flex;align-items:center;gap:8px;background:#1f9d55;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;min-height:44px;padding:0 20px}
+.ghost{background:var(--soft);color:var(--ink)}
+.dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:22px}
+.dates div{background:var(--plum2);border-radius:16px;padding:12px 14px}
+.dates b{display:block;font:400 30px/1.05 "DM Serif Display",Georgia,serif}
+.dates span{font-size:14px;opacity:.9}
+</style>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><span>Sarkaar &amp; Shereen</span><span class="who" id="who"></span></div>
+  <div class="count"><div class="big" id="days">0</div><div id="daysLbl" style="font-weight:800;font-size:19px">days married</div><div class="since">Since our Nikkah, 22 November 2026</div></div>
+  <button class="heart" id="heart" aria-label="Hold to send a miss-you message">
+   <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 86C22 64 4 48 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 20-18 36-46 58z" fill="rgba(255,255,255,.08)" stroke="#ff8fb3" stroke-width="3"/></svg>
+   <svg class="fill" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 86C22 64 4 48 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 20-18 36-46 58z" fill="#ff4f87"/></svg>
+  </button>
+  <div class="hint" id="hint">Hold the heart to say you miss her</div>
+  <div class="tally" id="tally"></div>
+  <div class="send" id="send" aria-live="polite">
+   <div class="muted" id="sentTo" style="font-size:14px;font-weight:800;margin-bottom:6px"></div>
+   <p id="line"></p>
+   <div class="row"><a class="wa" id="wa" href="https://wa.me/">Also send on WhatsApp</a><button class="ghost" id="other">Different line</button></div>
+   <div class="muted" id="waNote" style="font-size:13px;margin-top:8px"></div>
+  </div>
+  <div class="dates" id="dates"></div>
+  <div class="dl" id="dl" style="color:var(--ink)"><b>Get the app</b><p style="margin:4px 0 10px;font-size:15px" class="muted">Install it on your Android phone so it opens like any other app.</p><a class="wa" style="background:var(--pink)" href="sarkaar-shereen.apk">Download the APK</a></div>
+ </div>
+</header>
+
+<style>
+section{padding:30px 0 6px}
+.lede{margin:0 0 16px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.st h3{margin:0;font-size:15px;color:var(--muted);font-weight:800}
+.st .now{font-size:20px;font-weight:800;margin:4px 0 2px;line-height:1.3;overflow-wrap:anywhere}
+.st small{color:var(--muted)}
+.mine{border:2px solid var(--pink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.chips button{background:var(--card);border:1px solid var(--line);min-height:40px;font-weight:700;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+.own{display:flex;gap:8px}
+.own input{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;font-size:16px}
+.solid{background:var(--plum);color:#fff}
+.note{background:#fff7e0;color:#3d2a12;border-radius:16px;padding:12px 14px;font-size:14px;margin-top:12px;display:none}
+</style>
+<section id="status">
+ <div class="wrap">
+  <h2>Right now</h2>
+  <p class="lede">Set what you're up to, so the other one always knows.</p>
+  <div class="stats" id="stats"></div>
+  <div class="chips" id="chips"></div>
+  <form class="own" id="ownForm"><input id="own" maxlength="60" placeholder="Or write your own…" aria-label="Your own status"><button class="solid">Set</button></form>
+  <div class="note" id="sync"></div>
+ </div>
+</section>
+
+<style>
+.jarbox{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.jarbox svg{width:150px;height:180px}
+.jarnum{font:400 40px/1 "DM Serif Display",Georgia,serif}
+.open{margin-top:12px;background:var(--pink);color:#fff}
+.open:disabled{background:var(--soft);color:var(--muted);cursor:default}
+.paper{background:#fffaf0;color:#2b1a12;border-radius:18px;padding:18px;margin-top:14px;font-size:19px;line-height:1.5;box-shadow:0 6px 20px rgba(59,23,88,.15);display:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper.show{display:block;animation:pop .5s}
+.paper small{display:block;font-size:13px;color:#7a6457;margin-top:10px}
+.add{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:16px}
+.add h3{margin:0 0 8px;font-size:18px}
+.add textarea{width:100%;min-height:96px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:12px;font-size:16px;resize:vertical}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}
+.list li span{white-space:pre-wrap}
+.list button{min-height:36px;padding:0 12px;background:var(--soft);font-size:13px;flex:none}
+@media(max-width:420px){.jarbox{grid-template-columns:110px minmax(0,1fr)}.jarbox svg{width:110px;height:132px}}
+</style>
+<section id="jar">
+ <div class="wrap">
+  <h2>Love jar</h2>
+  <p class="lede">Fill each other's jar with little notes. You get to open one a day.</p>
+  <div class="jarbox">
+   <svg viewBox="0 0 120 145" id="jarSvg" role="img" aria-label="Love jar"></svg>
+   <div><div class="jarnum" id="jarNum">0</div><div id="jarTxt">notes waiting for you</div><button class="open" id="openBtn" disabled>Open today's note</button></div>
+  </div>
+  <div class="paper" id="paper" dir="auto"></div>
+  <div class="add">
+   <h3 id="addTitle">Add a note to her jar</h3>
+   <textarea id="noteTxt" maxlength="500" dir="auto" placeholder="Write something sweet…" aria-label="New note"></textarea>
+   <div class="row" style="margin-top:10px"><button class="solid" id="addBtn">Add to her jar</button><button class="ghost" id="ideaBtn">Give me an idea</button></div>
+   <div class="muted" id="addMsg" style="font-size:14px;margin-top:8px" aria-live="polite"></div>
+   <details><summary id="sentSum">Notes you've added</summary><ul class="list" id="sentList"></ul></details>
+  </div>
+  <details><summary id="histSum">Notes you've opened</summary><ul class="list" id="histList"></ul></details>
+ </div>
+</section>
+
+<style>
+.set{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:4px 16px 16px;margin:24px 0 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.grid input{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;font-size:16px}
+.steps{margin:0;padding-inline-start:22px;display:grid;gap:10px;font-size:15px}
+.steps a{color:var(--pink);font-weight:800}
+.btnlink{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--plum);color:#fff!important;text-decoration:none}
+.gate{position:fixed;inset:0;background:var(--plum);color:#fbf5ff;z-index:9;display:none;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.gate.show{display:flex}
+.gate .box{max-width:420px;width:100%}
+.gate h1{font:400 44px/1.05 "DM Serif Display",Georgia,serif;margin:10px 0 8px}
+.gate input{width:100%;min-height:50px;border-radius:14px;border:0;padding:0 16px;font-size:18px;margin:14px 0 6px;text-transform:lowercase}
+.gate .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
+.gate .pick button{background:rgba(255,255,255,.12);color:#fff;min-height:54px;font-size:17px}
+.gate .pick button[aria-pressed=true]{background:#fff;color:var(--plum)}
+.gate .go{width:100%;background:var(--pink);color:#fff;min-height:54px;font-size:18px}
+.gate .err{min-height:22px;color:#ffc2d4;font-weight:700;font-size:15px}
+.dl{display:none;background:var(--card);border:2px solid var(--pink);border-radius:20px;padding:14px 16px;margin-top:18px}
+</style>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+ <div class="box">
+  <svg viewBox="0 0 100 90" width="64" height="58" aria-hidden="true"><path d="M50 86C22 64 4 48 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 20-18 36-46 58z" fill="#ff4f87"/></svg>
+  <h1 id="gateTitle">Sarkaar &amp; Shereen</h1>
+  <p style="opacity:.85;margin:0">Enter your couple code. Sarkaar has it.</p>
+  <form id="gateForm"><input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Couple code" aria-label="Couple code">
+  <div style="font-weight:800;margin-top:6px">Who's using this phone?</div>
+  <div class="pick"><button type="button" data-me="sarkaar" aria-pressed="false">Sarkaar</button><button type="button" data-me="shereen" aria-pressed="false">Shereen</button></div>
+  <div class="err" id="gateErr" aria-live="polite"></div>
+  <button class="go" id="gateGo">Open our app</button></form>
+ </div>
+</div>
+<div class="wrap">
+ <details class="set" id="settings">
+  <summary>Settings</summary>
+  <form id="setForm">
+   <div class="grid">
+    <label>Shereen's WhatsApp number<input id="herPhone" inputmode="tel" placeholder="03xx xxxxxxx"></label>
+    <label>Sarkaar's WhatsApp number<input id="hisPhone" inputmode="tel" placeholder="03xx xxxxxxx"></label>
+    <label>Shereen's birthday<input id="herBday" type="date"></label>
+    <label>Sarkaar's birthday<input id="hisBday" type="date"></label>
+   </div>
+   <div class="row" style="margin-top:14px"><button class="solid">Save</button><span class="muted" id="setMsg" aria-live="polite"></span></div>
+  </form>
+  <h3 style="margin:22px 0 6px;font-size:17px">Notifications</h3>
+  <p class="muted" style="margin:0 0 10px;font-size:15px">So your phone pings when the other one holds the heart or adds a note. Do this once on each phone.</p>
+  <ol class="steps">
+   <li>Install the free <b>ntfy</b> app: <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy">Play Store</a></li>
+   <li><a class="btnlink" id="ntfyLink" href="#">Turn on my notifications</a> <span class="muted" style="font-size:13px">(opens ntfy, tap Subscribe)</span></li>
+   <li><button type="button" class="ghost" id="testPing">Send me a test</button> <span class="muted" id="testMsg" style="font-size:13px"></span></li>
+  </ol>
+  <details style="margin-top:4px"><summary style="font-size:14px">Link not working?</summary><p class="muted" style="font-size:14px;margin:0">In ntfy tap +, then type this topic name: <b id="topicName" style="user-select:all;color:var(--ink)"></b></p></details>
+  <h3 style="margin:22px 0 6px;font-size:17px">This phone</h3>
+  <div class="row"><span id="phoneIs" class="muted"></span><button type="button" class="ghost" id="switchSide">Switch side</button><button type="button" class="ghost" id="forget">Sign out</button></div>
+ </details>
+</div>
+
+<script type="module">
+const FB = window.__ssFirebaseConfig || {"apiKey":"AIzaSyAMP2EHZy777Hg8W1ZkFx0eMtb-YnIrxHw","authDomain":"sarkaar-shereen.firebaseapp.com","projectId":"sarkaar-shereen","storageBucket":"sarkaar-shereen.firebasestorage.app","messagingSenderId":"484312977199","appId":"1:484312977199:web:a61d889e76e2c9c41d1bda"};
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const $ = s => document.querySelector(s);
+const NAME = {sarkaar: 'Sarkaar', shereen: 'Shereen'};
+const LINES = {
+ sarkaar: [
+  'I miss you, Shereen 💜 ~ your Sarkaar',
+  'Just thought of you and smiled like an idiot. Miss you 💜',
+  'Work is on, but my heart is with you 💼💜',
+  'Niqab queen, your Sarkaar misses you 👑💜',
+  'Player 1 is lonely without Player 2 🎮💜',
+  'Missing you so much even Deadpool would stop joking 💜',
+  'Purple is your colour, and you are my favourite person 💜',
+  'Counting the minutes until I see you again 💜',
+  'You crossed my mind. Again. As usual 💜',
+  'My favourite place is wherever you are 💜'
+ ],
+ shereen: [
+  'I miss you, Sarkaar 💜',
+  'Finish your shift and come back to me 😤💜',
+  'Player 2 needs Player 1 🎮💜',
+  'Your niqab queen misses you 👑',
+  'Missing you. That is it. That is the message 💜',
+  'When are you free? I miss you 🥺',
+  'Hold up, I just missed you again 💜',
+  'Come home soon, Sarkaar 💜'
+ ]
+};
+const IDEAS = {
+ sarkaar: [
+  'Open this on a hard day: you are the strongest, kindest person I know.',
+  'I still smile when I think of the day you said yes.',
+  'Today\'s task: smile once for me. I will be checking.',
+  'You make our home feel like home.',
+  'I am proud of you. Always.',
+  'If today feels heavy, come sit with me. I will just listen.',
+  'Jhumkas, gajra, your laugh. My three favourite things on you.',
+  'Pick tonight\'s movie. No complaints from me, promise.'
+ ],
+ shereen: [
+  'Drink water, eat something, and come back to me soon.',
+  'You work so hard for us. I see it, and I love you for it.',
+  'My favourite part of the day is when you finally come home.',
+  'I am proud of you, Sarkaar.',
+  'You owe me one cup of chai and a long chat. Pay up tonight.',
+  'Thank you for always making me laugh.'
+ ]
+};
+const STATUSES = ['On night shift 💼','Free, call me 📞','Missing you 🥺','Sleeping 😴','Busy, text later','Eating 🍽️','Praying 🤲','On the bike 🏍️','With family 🏡','Watching something 🎬'];
+const NIKAH = new Date(2026, 10, 22);
+const inApp = / SarkaarShereenApp\//.test(navigator.userAgent);
+
+let db = null, me = null, code = null, lastLine = '', topics = {};
+const S = {settings: {}, status: {}, miss: {}, jar: [], loaded: false};
+
+const ls = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const diff = (a, b) => Math.round((b - a) / 864e5);
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const weekKey = () => { const t = today(); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return dayKey(t); };
+const partner = () => me === 'sarkaar' ? 'shereen' : 'sarkaar';
+const her = () => partner() === 'shereen';
+const phone = p => { let n = String(p || '').replace(/\D/g, ''); if (n.startsWith('00')) n = n.slice(2); if (n.startsWith('0')) n = '92' + n.slice(1); return n; };
+const nextOn = (m, d) => { const t = today(); let x = new Date(t.getFullYear(), m, d); if (x < t) x = new Date(t.getFullYear() + 1, m, d); return x; };
+const ago = t => { if (!t) return ''; const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + ' h ago'; const d = Math.round(h / 24); return d === 1 ? 'yesterday' : d + ' days ago'; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const cleanCode = c => String(c || '').trim().toLowerCase().replace(/\s+/g, '');
+
+async function topicFor(who) {
+ const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ss-ntfy|' + code + '|' + who));
+ return 'ss' + Array.from(new Uint8Array(buf)).slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function ping(who, title, message) {
+ const topic = topics[who] || (topics[who] = await topicFor(who));
+ const r = await fetch('https://ntfy.sh/', {method: 'POST', body: JSON.stringify({topic, title, message, tags: ['purple_heart'], priority: 4, click: 'sarkaarshereen://open'})});
+ if (!r.ok) throw new Error('ntfy ' + r.status);
+}
+
+/* ---------- Firestore, through a small adapter ---------- */
+async function connect(c) {
+ if (window.__ssTestDb) return window.__ssTestDb(c);
+ const [{initializeApp}, F] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-firestore.js')]);
+ const app = initializeApp(FB);
+ let fdb;
+ try { fdb = F.initializeFirestore(app, {localCache: F.persistentLocalCache()}); } catch (e) { fdb = F.getFirestore(app); }
+ const root = 'couples/' + c + '/';
+ const wrapDoc = s => ({exists: s.exists(), data: () => s.data()});
+ return {
+  doc: p => { const r = F.doc(fdb, root + p); return {
+   get: async () => wrapDoc(await F.getDocFromServer(r)),
+   set: d => F.setDoc(r, d),
+   delete: () => F.deleteDoc(r),
+   onSnapshot: (cb, err) => F.onSnapshot(r, s => cb(wrapDoc(s)), err)
+  }; },
+  collection: p => ({ onSnapshot: (cb, err) => F.onSnapshot(F.collection(fdb, root + p), q => cb({docs: q.docs.map(d => ({data: () => d.data()}))}), err) })
+ };
+}
+
+/* ---------- top band ---------- */
+function renderTop() {
+ const n = diff(NIKAH, today());
+ $('#days').textContent = Math.max(n, 0);
+ $('#daysLbl').textContent = (n === 1 ? 'day' : 'days') + ' married';
+ $('#who').textContent = me ? 'You\'re ' + NAME[me] : '';
+ $('#hint').textContent = me ? 'Hold the heart to say you miss ' + (her() ? 'her' : 'him') : 'Hold the heart to send some love';
+ const t = today(), items = [];
+ let m = new Date(t.getFullYear(), t.getMonth(), 22); if (m < t) m = new Date(t.getFullYear(), t.getMonth() + 1, 22);
+ const months = (m.getFullYear() - 2026) * 12 + m.getMonth() - 10, dm = diff(t, m);
+ items.push([dm === 0 ? 'Today' : plural(dm, 'day'), dm === 0 ? plural(months, 'month') + ' married today 💜' : 'until ' + plural(months, 'month') + ' married']);
+ const bd = (k, who) => { const v = S.settings[k]; if (!v) return ['Add date', who + '\'s birthday, in Settings']; const p = v.split('-'); const x = nextOn(+p[1] - 1, +p[2]); const d = diff(t, x); return [d === 0 ? 'Today 🎂' : plural(d, 'day'), d === 0 ? 'Happy birthday, ' + who + '!' : 'until ' + who + '\'s birthday']; };
+ items.push(bd('herBday', 'Shereen'), bd('hisBday', 'Sarkaar'));
+ const an = nextOn(10, 22), da = diff(t, an), yrs = an.getFullYear() - 2026;
+ items.push([da === 0 ? 'Today' : plural(da, 'day'), da === 0 ? 'Happy anniversary 💜' : 'until our ' + (yrs === 1 ? 'first' : yrs + 'th') + ' anniversary']);
+ const box = $('#dates'); box.textContent = '';
+ items.forEach(([a, b]) => { const d = el('div'); d.append(el('b', '', a), el('span', '', b)); box.append(d); });
+ $('#dl').style.display = inApp ? 'none' : 'block';
+}
+
+/* ---------- miss-you heart ---------- */
+function weekCount(k) { const x = S.miss[k]; return x && x.weekKey === weekKey() ? x.week || 0 : 0; }
+function renderTally() {
+ if (!me) { $('#tally').textContent = ''; return; }
+ const a = weekCount(me), b = weekCount(partner()), p = her() ? 'her' : 'him', P = her() ? 'She' : 'He';
+ $('#tally').textContent = 'This week: you missed ' + p + ' ' + plural(a, 'time') + ' · ' + P + ' missed you ' + plural(b, 'time');
+}
+function pickLine() {
+ const pool = LINES[me || 'sarkaar'].filter(l => l !== lastLine);
+ lastLine = pool[Math.floor(Math.random() * pool.length)];
+ $('#line').textContent = lastLine;
+ updateWa();
+}
+function updateWa() {
+ const num = phone(S.settings[partner() === 'shereen' ? 'herPhone' : 'hisPhone']);
+ $('#wa').href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(lastLine);
+ $('#waNote').textContent = num ? '' : 'Add ' + NAME[partner()] + '\'s number in Settings so WhatsApp opens straight in your chat.';
+}
+async function missed() {
+ const wk = weekKey(), cur = S.miss[me] || {};
+ const data = {total: (cur.total || 0) + 1, weekKey: wk, week: (cur.weekKey === wk ? cur.week || 0 : 0) + 1, last: Date.now()};
+ S.miss[me] = data; renderTally();
+ pickLine(); $('#send').classList.add('show');
+ $('#sentTo').textContent = 'Sending to ' + NAME[partner()] + '…';
+ const tasks = [];
+ if (db) tasks.push(db.doc('miss/' + me).set(data).catch(() => syncNote('Could not save that tap. Check your internet.')));
+ tasks.push(ping(partner(), NAME[me] + ' misses you 💜', lastLine).then(() => { $('#sentTo').textContent = 'Sent to ' + NAME[partner()] + ' 💜'; }).catch(() => { $('#sentTo').textContent = 'Could not send the notification. Try WhatsApp below.'; }));
+ await Promise.all(tasks);
+}
+{
+ const h = $('#heart'); let timer = null;
+ const start = e => { if (!me) return; e.preventDefault(); h.classList.remove('done'); h.classList.add('on'); timer = setTimeout(() => { timer = null; h.classList.remove('on'); h.classList.add('done'); try { navigator.vibrate && navigator.vibrate(40); } catch (x) {} missed(); }, 900); };
+ const stop = () => { if (timer) { clearTimeout(timer); timer = null; } h.classList.remove('on'); };
+ h.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => h.addEventListener(t, stop));
+ h.addEventListener('contextmenu', e => e.preventDefault());
+ h.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && me) { e.preventDefault(); h.classList.add('done'); missed(); } });
+ $('#other').onclick = pickLine;
+}
+
+/* ---------- status ---------- */
+function renderStatus() {
+ const box = $('#stats'); box.textContent = '';
+ [me || 'sarkaar', me ? partner() : 'shereen'].forEach(k => {
+  const s = S.status[k] || {}, c = el('div', 'st' + (k === me ? ' mine' : ''));
+  c.append(el('h3', '', k === me ? 'You' : NAME[k]), el('div', 'now', s.text || 'No status yet'), el('small', '', s.at ? ago(s.at) : ''));
+  box.append(c);
+ });
+ const ch = $('#chips'); ch.textContent = '';
+ const mine = (S.status[me] || {}).text;
+ STATUSES.forEach(t => { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(t === mine)); b.onclick = () => setStatus(t); ch.append(b); });
+}
+async function setStatus(text) {
+ text = String(text || '').trim().slice(0, 60); if (!text || !me) return;
+ S.status[me] = {text, at: Date.now()}; renderStatus();
+ if (!db) return syncNote('Not connected, so ' + NAME[partner()] + ' can\'t see this yet.');
+ try { await db.doc('status/' + me).set({text, at: Date.now()}); } catch (e) { syncNote('Could not save your status. Check your internet.'); }
+}
+$('#ownForm').addEventListener('submit', e => { e.preventDefault(); setStatus($('#own').value); $('#own').value = ''; });
+
+/* ---------- love jar ---------- */
+function drawJar(n) {
+ const shown = Math.min(n, 28), notes = ['#ff8fb3', '#c9a7f2', '#ffd27a', '#9fd8c9', '#ffb38a'];
+ let s = '<path d="M30 8h60v10H30z" fill="#b88ad9"/><path d="M34 18h52c0 8 18 14 18 30v80c0 9-6 14-14 14H30c-8 0-14-5-14-14V48c0-16 18-22 18-30z" fill="rgba(201,167,242,.18)" stroke="#9b6ccc" stroke-width="3"/>';
+ for (let i = 0; i < shown; i++) {
+  const r = Math.floor(i / 4), c = i % 4, x = 24 + c * 19 + (r % 2) * 6, y = 124 - r * 11, rot = ((i * 37) % 50) - 25;
+  s += '<rect x="' + x + '" y="' + y + '" width="16" height="10" rx="2" fill="' + notes[i % 5] + '" transform="rotate(' + rot + ' ' + (x + 8) + ' ' + (y + 5) + ')"/>';
+ }
+ s += '<path d="M60 74c-8-6-13-10-13-15 0-4 3-6 6-6 3 0 5 2 7 4 2-2 4-4 7-4 3 0 6 2 6 6 0 5-5 9-13 15z" fill="#ff4f87" opacity="' + (n ? .9 : .35) + '"/>';
+ $('#jarSvg').innerHTML = s;
+}
+function renderJar() {
+ const p = partner(), mine = S.jar.filter(n => n.to === me), waiting = mine.filter(n => !n.openedAt);
+ const todays = mine.find(n => n.openedAt && dayKey(n.openedAt) === dayKey(Date.now()));
+ drawJar(waiting.length);
+ $('#jarNum').textContent = waiting.length;
+ $('#jarTxt').textContent = (waiting.length === 1 ? 'note' : 'notes') + ' from ' + NAME[p] + ' waiting for you';
+ const b = $('#openBtn');
+ b.disabled = !db || !me || !!todays || !waiting.length;
+ b.textContent = todays ? 'Next one tomorrow' : waiting.length ? 'Open today\'s note' : 'Jar is empty for now';
+ const paper = $('#paper');
+ if (todays) { paper.textContent = todays.text; paper.append(el('small', '', 'From ' + NAME[todays.from] + ' · opened today')); paper.classList.add('show'); } else paper.classList.remove('show');
+ $('#addTitle').textContent = 'Add a note to ' + (her() ? 'her' : 'his') + ' jar';
+ $('#addBtn').textContent = 'Add to ' + (her() ? 'her' : 'his') + ' jar';
+ const sent = S.jar.filter(n => n.from === me).sort((a, b) => b.created - a.created), left = sent.filter(n => !n.openedAt).length;
+ $('#sentSum').textContent = 'Notes you\'ve added (' + left + ' still in ' + (her() ? 'her' : 'his') + ' jar, ' + (sent.length - left) + ' opened)';
+ const sl = $('#sentList'); sl.textContent = '';
+ sent.forEach(n => { const li = el('li'); li.append(el('span', '', n.text)); if (n.openedAt) li.append(el('small', 'muted', 'opened')); else { const d = el('button', '', 'Remove'); d.onclick = () => removeNote(n); li.append(d); } sl.append(li); });
+ const hist = mine.filter(n => n.openedAt).sort((a, b) => b.openedAt - a.openedAt);
+ $('#histSum').textContent = 'Notes you\'ve opened (' + hist.length + ')';
+ const hl = $('#histList'); hl.textContent = '';
+ hist.forEach(n => { const li = el('li'); li.append(el('span', '', n.text), el('small', 'muted', new Date(n.openedAt).toLocaleDateString(undefined, {day: 'numeric', month: 'short'}))); hl.append(li); });
+}
+$('#openBtn').onclick = async () => {
+ const waiting = S.jar.filter(n => n.to === me && !n.openedAt); if (!waiting.length || !db) return;
+ const n = Object.assign({}, waiting[Math.floor(Math.random() * waiting.length)], {openedAt: Date.now()});
+ const i = S.jar.findIndex(x => x.id === n.id); S.jar[i] = n; renderJar();
+ try { await db.doc('jar/' + n.id).set(n); } catch (e) { syncNote('Could not open the note. Check your internet.'); }
+};
+$('#ideaBtn').onclick = () => { const pool = IDEAS[me || 'sarkaar']; $('#noteTxt').value = pool[Math.floor(Math.random() * pool.length)]; $('#noteTxt').focus(); };
+$('#addBtn').onclick = async () => {
+ const text = $('#noteTxt').value.trim(); if (!text || !me) return;
+ if (!db) { $('#addMsg').textContent = 'Not connected yet, so the note could not be saved.'; return; }
+ const n = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), to: partner(), from: me, text: text.slice(0, 500), created: Date.now(), openedAt: 0};
+ S.jar.push(n); $('#noteTxt').value = ''; renderJar();
+ try {
+  await db.doc('jar/' + n.id).set(n);
+  $('#addMsg').textContent = 'Added. ' + NAME[partner()] + ' can open it on any day.';
+  ping(partner(), 'A new note in your love jar 💌', NAME[me] + ' left you a note. Open one today.').catch(() => {});
+ } catch (e) { $('#addMsg').textContent = 'Could not save that note. Try again.'; }
+};
+async function removeNote(n) { S.jar = S.jar.filter(x => x.id !== n.id); renderJar(); try { await db.doc('jar/' + n.id).delete(); } catch (e) { syncNote('Could not remove the note.'); } }
+
+/* ---------- settings ---------- */
+function fillSettings() {
+ ['herPhone', 'hisPhone', 'herBday', 'hisBday'].forEach(k => { const i = $('#' + k); if (document.activeElement !== i) i.value = S.settings[k] || ''; });
+ $('#phoneIs').textContent = me ? 'This phone is ' + NAME[me] + '\'s.' : '';
+}
+$('#setForm').addEventListener('submit', async e => {
+ e.preventDefault();
+ const next = Object.assign({}, S.settings); ['herPhone', 'hisPhone', 'herBday', 'hisBday'].forEach(k => next[k] = $('#' + k).value.trim());
+ S.settings = next; renderAll();
+ if (!db) { $('#setMsg').textContent = 'Not connected, so this was not saved.'; return; }
+ try { await db.doc('settings/main').set(next); $('#setMsg').textContent = 'Saved for both of you.'; } catch (e) { $('#setMsg').textContent = 'Could not save. Try again.'; }
+});
+async function renderNtfy() {
+ if (!me || !code) return;
+ const t = topics[me] || (topics[me] = await topicFor(me));
+ $('#ntfyLink').href = 'ntfy://ntfy.sh/' + t;
+ $('#topicName').textContent = t;
+}
+$('#testPing').onclick = async () => { $('#testMsg').textContent = 'Sending…'; try { await ping(me, 'Test from Sarkaar & Shereen 💜', 'Notifications are working on this phone.'); $('#testMsg').textContent = 'Sent. Did your phone ping?'; } catch (e) { $('#testMsg').textContent = 'Could not send. Check your internet.'; } };
+$('#switchSide').onclick = () => { me = partner(); ls.set('ss.me', me); topics = {}; renderAll(); renderNtfy(); };
+$('#forget').onclick = () => { ls.set('ss.code', null); ls.set('ss.me', null); location.reload(); };
+
+function syncNote(t) { const s = $('#sync'); s.textContent = t; s.style.display = t ? 'block' : 'none'; }
+function renderAll() { renderTop(); renderTally(); renderStatus(); renderJar(); fillSettings(); if (me && lastLine) updateWa(); }
+
+/* ---------- start ---------- */
+function subscribe() {
+ const got = () => { if (!S.loaded) { S.loaded = true; syncNote(''); } };
+ const fail = () => syncNote('Lost the connection. It will catch up when your internet is back.');
+ db.doc('settings/main').onSnapshot(s => { got(); S.settings = s.exists ? Object.assign({}, s.data()) : {}; renderAll(); }, fail);
+ ['sarkaar', 'shereen'].forEach(k => {
+  db.doc('status/' + k).onSnapshot(s => { got(); S.status[k] = s.exists ? Object.assign({}, s.data()) : {}; renderStatus(); }, fail);
+  db.doc('miss/' + k).onSnapshot(s => { got(); S.miss[k] = s.exists ? Object.assign({}, s.data()) : {}; renderTally(); }, fail);
+ });
+ db.collection('jar').onSnapshot(q => { got(); S.jar = q.docs.map(d => Object.assign({}, d.data())); renderJar(); }, fail);
+}
+async function start(c, who) {
+ code = c; me = who;
+ renderAll(); renderNtfy();
+ try { db = await connect(code); } catch (e) { db = null; }
+ if (!db) { syncNote('Could not connect. Check your internet and reopen the app.'); return; }
+ subscribe();
+ setInterval(() => { renderTop(); renderStatus(); }, 60000);
+}
+{
+ const gate = $('#gate'); let pick = ls.get('ss.me');
+ const mark = () => gate.querySelectorAll('.pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.me === pick)));
+ gate.querySelectorAll('.pick button').forEach(b => b.onclick = () => { pick = b.dataset.me; mark(); });
+ const saved = cleanCode(ls.get('ss.code'));
+ if (saved && pick) { start(saved, pick); }
+ else {
+  gate.classList.add('show'); mark(); renderAll();
+  $('#gateForm').addEventListener('submit', async e => {
+   e.preventDefault();
+   const c = cleanCode($('#code').value), err = $('#gateErr');
+   if (!c) { err.textContent = 'Type your couple code.'; return; }
+   if (!pick) { err.textContent = 'Pick who is using this phone.'; return; }
+   err.textContent = 'Checking…'; $('#gateGo').disabled = true;
+   try {
+    const test = await connect(c);
+    await test.doc('settings/main').get();
+    ls.set('ss.code', c); ls.set('ss.me', pick);
+    gate.classList.remove('show'); err.textContent = '';
+    db = test; code = c; me = pick; renderAll(); renderNtfy(); subscribe(); setInterval(() => { renderTop(); renderStatus(); }, 60000);
+   } catch (x) {
+    err.textContent = /permission/i.test(String(x && (x.code || x.message))) ? 'That code is not right. Check it with Sarkaar.' : 'Could not connect. Check your internet.';
+   }
+   $('#gateGo').disabled = false;
+  });
+ }
+}
+</script>
+</body>
+</html>
