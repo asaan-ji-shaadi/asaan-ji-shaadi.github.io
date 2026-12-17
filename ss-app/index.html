@@ -203,6 +203,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
  </details>
 </div>
 
+<script src="lines.js?v=1"></script>
 <script type="module">
 const FB = window.__ssFirebaseConfig || {"apiKey":"AIzaSyAMP2EHZy777Hg8W1ZkFx0eMtb-YnIrxHw","authDomain":"sarkaar-shereen.firebaseapp.com","projectId":"sarkaar-shereen","storageBucket":"sarkaar-shereen.firebasestorage.app","messagingSenderId":"484312977199","appId":"1:484312977199:web:a61d889e76e2c9c41d1bda"};
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
@@ -330,8 +331,8 @@ function renderTally() {
  $('#tally').textContent = 'This week: you missed ' + p + ' ' + plural(a, 'time') + ' · ' + P + ' missed you ' + plural(b, 'time');
 }
 function pickLine() {
- const pool = LINES[me || 'sarkaar'].filter(l => l !== lastLine);
- lastLine = pool[Math.floor(Math.random() * pool.length)];
+ if (window.SSL) { lastLine = SSL.heart(me || 'sarkaar'); }
+ else { const pool = LINES[me || 'sarkaar'].filter(l => l !== lastLine); lastLine = pool[Math.floor(Math.random() * pool.length)]; }
  $('#line').textContent = lastLine;
  updateWa();
 }
@@ -348,7 +349,7 @@ async function missed() {
  $('#sentTo').textContent = 'Sending to ' + NAME[partner()] + '…';
  const tasks = [];
  if (db) tasks.push(db.doc('miss/' + me).set(data).catch(() => syncNote('Could not save that tap. Check your internet.')));
- tasks.push(ping(partner(), NAME[me] + ' misses you 💜', lastLine).then(() => { $('#sentTo').textContent = 'Sent to ' + NAME[partner()] + ' 💜'; }).catch(() => { $('#sentTo').textContent = 'Could not send the notification. Try WhatsApp below.'; }));
+ tasks.push(ping(partner(), window.SSL ? SSL.title(me) : NAME[me] + ' misses you 💜', lastLine).then(() => { $('#sentTo').textContent = 'Sent to ' + NAME[partner()] + ' 💜'; }).catch(() => { $('#sentTo').textContent = 'Could not send the notification. Try WhatsApp below.'; }));
  await Promise.all(tasks);
 }
 {
@@ -420,7 +421,7 @@ $('#openBtn').onclick = async () => {
  const i = S.jar.findIndex(x => x.id === n.id); S.jar[i] = n; renderJar();
  try { await db.doc('jar/' + n.id).set(n); } catch (e) { syncNote('Could not open the note. Check your internet.'); }
 };
-$('#ideaBtn').onclick = () => { const pool = IDEAS[me || 'sarkaar']; $('#noteTxt').value = pool[Math.floor(Math.random() * pool.length)]; $('#noteTxt').focus(); };
+$('#ideaBtn').onclick = () => { const pool = IDEAS[me || 'sarkaar']; $('#noteTxt').value = window.SSL ? SSL.note(me || 'sarkaar') : pool[Math.floor(Math.random() * pool.length)]; $('#noteTxt').focus(); };
 $('#addBtn').onclick = async () => {
  const text = $('#noteTxt').value.trim(); if (!text || !me) return;
  if (!db) { $('#addMsg').textContent = 'Not connected yet, so the note could not be saved.'; return; }
@@ -429,7 +430,7 @@ $('#addBtn').onclick = async () => {
  try {
   await db.doc('jar/' + n.id).set(n);
   $('#addMsg').textContent = 'Added. ' + NAME[partner()] + ' can open it on any day.';
-  ping(partner(), 'A new note in your love jar 💌', NAME[me] + ' left you a note. Open one today.').catch(() => {});
+  ping(partner(), window.SSL ? SSL.noteTitle() : 'A new note in your love jar 💌', window.SSL ? SSL.noteBody(me) : NAME[me] + ' left you a note. Open one today.').catch(() => {});
  } catch (e) { $('#addMsg').textContent = 'Could not save that note. Try again.'; }
 };
 async function removeNote(n) { S.jar = S.jar.filter(x => x.id !== n.id); renderJar(); try { await db.doc('jar/' + n.id).delete(); } catch (e) { syncNote('Could not remove the note.'); } }
