@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sarkaar & Shereen</title>
+<title>Sarkaar & Madam</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#3b1758">
 <link rel="icon" href="icon.png">
@@ -54,7 +54,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 </style>
 <header class="band">
  <div class="wrap">
-  <div class="top"><span>Sarkaar &amp; Shereen</span><span class="who" id="who"></span></div>
+  <div class="top"><span>Sarkaar &amp; Madam</span><span class="who" id="who"></span></div>
   <div class="count"><div class="big" id="days">0</div><div id="daysLbl" style="font-weight:800;font-size:19px">days married</div><div class="since">Since our Nikkah, 22 November 2026</div></div>
   <button class="heart" id="heart" aria-label="Hold to send a miss-you message">
    <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 86C22 64 4 48 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 20-18 36-46 58z" fill="rgba(255,255,255,.08)" stroke="#ff8fb3" stroke-width="3"/></svg>
@@ -169,7 +169,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
  <div class="box">
   <svg viewBox="0 0 100 90" width="64" height="58" aria-hidden="true"><path d="M50 86C22 64 4 48 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 20-18 36-46 58z" fill="#ff4f87"/></svg>
-  <h1 id="gateTitle">Sarkaar &amp; Shereen</h1>
+  <h1 id="gateTitle">Sarkaar &amp; Madam</h1>
   <p style="opacity:.85;margin:0">Enter your couple code. Sarkaar has it.</p>
   <form id="gateForm"><input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Couple code" aria-label="Couple code">
   <div style="font-weight:800;margin-top:6px">Who's using this phone?</div>
@@ -448,7 +448,7 @@ $('#setForm').addEventListener('submit', async e => {
 });
 function renderNotif() { $('#notifApp').style.display = native ? 'block' : 'none'; $('#notifWeb').style.display = native ? 'none' : 'block'; }
 $('#keepAwake').onclick = () => { try { native && native.keepAwake(); } catch (e) {} };
-$('#testPing').onclick = async () => { $('#testMsg').textContent = 'Sending…'; try { await ping(me, 'Test from Sarkaar & Shereen 💜', 'Notifications are working on this phone.', true); $('#testMsg').textContent = 'Sent. Your phone should ping within 30 seconds.'; } catch (e) { $('#testMsg').textContent = 'Could not send. Check your internet.'; } };
+$('#testPing').onclick = async () => { $('#testMsg').textContent = 'Sending…'; try { await ping(me, 'Test from Sarkaar & Madam 💜', 'Notifications are working on this phone.', true); $('#testMsg').textContent = 'Sent. Your phone should ping within 30 seconds.'; } catch (e) { $('#testMsg').textContent = 'Could not send. Check your internet.'; } };
 $('#switchSide').onclick = () => { me = partner(); ls.set('ss.me', me); renderAll(); nativeSetup(); };
 $('#forget').onclick = () => { ls.set('ss.code', null); ls.set('ss.me', null); try { native && native.stop(); } catch (e) {} location.reload(); };
 
