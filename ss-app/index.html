@@ -159,8 +159,13 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .gate .pick button[aria-pressed=true]{background:#fff;color:var(--plum)}
 .gate .go{width:100%;background:var(--pink);color:#fff;min-height:54px;font-size:18px}
 .gate .err{min-height:22px;color:#ffc2d4;font-weight:700;font-size:15px}
+.toast{position:fixed;left:12px;right:12px;top:12px;z-index:20;max-width:520px;margin:0 auto;background:#fff;color:#24122f;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(20,5,35,.35);border-inline-start:6px solid var(--pink);transform:translateY(-140%);transition:transform .35s ease;cursor:pointer}
+.toast.show{transform:none}
+.toast b{display:block;font-size:17px}
+.toast span{font-size:15px}
 .dl{display:none;background:var(--card);border:2px solid var(--pink);border-radius:20px;padding:14px 16px;margin-top:18px}
 </style>
+<div class="toast" id="toast" role="status" aria-live="assertive"><b id="toastT"></b><span id="toastB"></span></div>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
  <div class="box">
   <svg viewBox="0 0 100 90" width="64" height="58" aria-hidden="true"><path d="M50 86C22 64 4 48 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 20-18 36-46 58z" fill="#ff4f87"/></svg>
@@ -447,6 +452,14 @@ $('#testPing').onclick = async () => { $('#testMsg').textContent = 'Sending…';
 $('#switchSide').onclick = () => { me = partner(); ls.set('ss.me', me); renderAll(); nativeSetup(); };
 $('#forget').onclick = () => { ls.set('ss.code', null); ls.set('ss.me', null); try { native && native.stop(); } catch (e) {} location.reload(); };
 
+let toastTimer = null;
+function toast(title, body) {
+ $('#toastT').textContent = title || ''; $('#toastB').textContent = body || '';
+ const t = $('#toast'); t.classList.add('show');
+ try { navigator.vibrate && navigator.vibrate([60, 80, 60]); } catch (e) {}
+ clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 9000);
+}
+$('#toast').onclick = () => $('#toast').classList.remove('show');
 function syncNote(t) { const s = $('#sync'); s.textContent = t; s.style.display = t ? 'block' : 'none'; }
 function renderAll() { renderTop(); renderTally(); renderStatus(); renderJar(); fillSettings(); if (me && lastLine) updateWa(); }
 
@@ -460,6 +473,17 @@ function subscribe() {
   db.doc('miss/' + k).onSnapshot(s => { got(); S.miss[k] = s.exists ? Object.assign({}, s.data()) : {}; renderTally(); }, fail);
  });
  db.collection('jar').onSnapshot(q => { got(); S.jar = q.docs.map(d => Object.assign({}, d.data())); renderJar(); }, fail);
+ // hearts and notes that arrive while the app is open: show them inside the app too
+ let pingSeen = +(ls.get('ss.pingSeen') || 0), first = true;
+ db.doc('ping/' + me).onSnapshot(s => {
+  got();
+  const d = s.exists ? s.data() : null, wasFirst = first; first = false;
+  if (!d || !d.at) return;
+  if (wasFirst && !pingSeen) { pingSeen = d.at; ls.set('ss.pingSeen', String(d.at)); return; }
+  if (d.at <= pingSeen) return;
+  pingSeen = d.at; ls.set('ss.pingSeen', String(d.at));
+  if (Date.now() - d.at < 6 * 3600e3) toast(d.title, d.body);
+ }, fail);
 }
 async function start(c, who) {
  code = c; me = who;
